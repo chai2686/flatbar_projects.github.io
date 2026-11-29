@@ -1,6 +1,7 @@
 {
   "name": "Flatbar Projects",
   "short_name": "Flatbar Projects",
+  "description": "Flatbar Web application, Powered by Flatbar Division.",
   "start_url": "/flatbar_projects.github.io/main_landing.html",
   "display": "standalone",
   "background_color": "#ffffff",
@@ -10,6 +11,20 @@
       "src": "/flatbar_projects.github.io/warehouse_fav.png",
       "sizes": "512x512",
       "type": "image/png"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/flatbar_projects.github.io/screenshot_mobile.png",
+      "sizes": "810x1703",
+      "type": "image/png",
+      "form_factor": "narrow"
+    },
+    {
+      "src": "/flatbar_projects.github.io/screenshot_desktop.png",
+      "sizes": "1360x647",
+      "type": "image/png",
+      "form_factor": "wide"
     }
   ]
 }
