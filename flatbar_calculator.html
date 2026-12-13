@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="description" content="เว็บแอพสำหรับบันทึกนับสต๊อก และรายงานสรุปสต๊อก ส่วนงานท่อเกรดบี">
-    <meta name="Version" content="2.9">
+    <meta name="Version" content="3.0">
     <title>จดน้ำหนักเหล็กแบน</title>
 
     <style>
@@ -399,7 +399,7 @@
             </div>
         </div>
 
-        <div class="row form-group">
+        <div class="row form-group" id="avgThickRow">
             <div class="col">
                 <label class="label" for="avgthick">ความหนาเฉลี่ย</label>
                 <input type="number" id="avgthick" disabled placeholder="คำนวณอัตโนมัติ">
@@ -421,7 +421,7 @@
         </div>
 
         <div class="footer">
-            <button type="button" class="footer-link" id="aboutBtn">Version 2.9</button>
+            <button type="button" class="footer-link" id="aboutBtn">Version 3.0</button>
             <p>Powered by Flatbar Division™️</p>
         </div>
     </div>
@@ -529,7 +529,7 @@
         // =========================================================================
         // 1. CONSTANTS & HELPERS
         // =========================================================================
-        const APP_VERSION = '2.9';
+        const APP_VERSION = '3.0';
         const STEEL_DENSITY_FACTOR = 0.00000785; // kg / mm^3
         const DEFAULT_LENGTH_MM = 6000;
         const DEFAULT_LENGTH_FT = 20;
@@ -1095,6 +1095,28 @@
             // Keep 'เหล็กแผ่นดำ' before 'เหล็กแผ่น' so barcode matching checks the longer prefix first
             createFlatProduct('เหล็กแผ่นดำ', '▪️'),
             createFlatProduct('เหล็กแผ่น', '▪️'),
+
+            // Keep 'เหล็กอื่นๆ' last so it acts as a catch-all for barcodes that don't match other product types
+            {
+                id: 'เหล็กอื่นๆ',
+                icon: '🆕',
+                showAvgMinusOne: false,
+                hideDimensions: true,
+                skipCalculation: true,
+                fields: () => [
+                    { key: 'productName', label: 'ชื่อผลิตภัณฑ์', placeholder: 'ชื่อผลิตภัณฑ์', type: 'text', fullWidth: true },
+                ],
+                formatSizeName: ({ productName }) => (productName ? productName.trim() : ''),
+                calcEffectiveWidth: () => NaN,
+                barcode: {
+                    pattern: /^(.+)$/,
+                    parse: (m) => ({
+                        values: {
+                            productName: m[1].trim(),
+                        },
+                    }),
+                },
+            },
         ];
 
         // O(1) lookup map by product ID
@@ -1107,9 +1129,11 @@
             form: document.getElementById('appForm'),
             type: document.getElementById('type'),
             sizename: document.getElementById('sizename'),
+            thicknessRow: document.getElementById('thicknessRow'),
             thickness: document.getElementById('thickness'),
             inlineFieldSlot: document.getElementById('inlineFieldSlot'),
             dynamicFields: document.getElementById('dynamicFields'),
+            lengthGroup: document.getElementById('lengthGroup'),
             lengthLabel: document.getElementById('lengthLabel'),
             length: document.getElementById('length'),
             lengthft: document.getElementById('lengthft'),
@@ -1117,6 +1141,7 @@
             weight1: document.getElementById('weight1'),
             weight2: document.getElementById('weight2'),
             totalweight: document.getElementById('totalweight'),
+            avgThickRow: document.getElementById('avgThickRow'),
             avgthick: document.getElementById('avgthick'),
             avgThickMin1Zone: document.getElementById('avgThickMin1Zone'),
             avgThickMin1Label: document.getElementById('avgThickMin1Label'),
@@ -1293,11 +1318,11 @@
             placeholder.textContent = '🗜️ เลือกประเภทสินค้า';
             frag.appendChild(placeholder);
 
-            // Display order: keep เหล็กแผ่น before เหล็กแผ่นดำ in dropdown if preferred
+            // Display order: keep เหล็กแผ่น, เหล็กแผ่นดำ, เหล็กอื่นๆ at the end of the dropdown
+            const trailingIds = ['เหล็กแผ่น', 'เหล็กแผ่นดำ', 'เหล็กอื่นๆ'];
             const orderedForSelect = [
-                ...PRODUCT_TYPES.filter((p) => p.id !== 'เหล็กแผ่นดำ' && p.id !== 'เหล็กแผ่น'),
-                PRODUCT_MAP.get('เหล็กแผ่น'),
-                PRODUCT_MAP.get('เหล็กแผ่นดำ'),
+                ...PRODUCT_TYPES.filter((p) => !trailingIds.includes(p.id)),
+                ...trailingIds.map((id) => PRODUCT_MAP.get(id)),
             ].filter(Boolean);
 
             orderedForSelect.forEach((product) => {
@@ -1386,7 +1411,10 @@
                 dom.dynamicFields.classList.toggle('hidden', fieldDefs.length === 0);
             }
 
-            // Avg thickness -1 visibility
+            // Dimension & calculation row visibility
+            dom.thicknessRow.classList.toggle('hidden', Boolean(product.hideDimensions));
+            dom.lengthGroup.classList.toggle('hidden', Boolean(product.hideDimensions));
+            dom.avgThickRow.classList.toggle('hidden', Boolean(product.skipCalculation));
             dom.avgThickMin1Zone.classList.toggle('hidden', !product.showAvgMinusOne);
 
             // Length unit UI
@@ -1458,6 +1486,13 @@
             dom.sizename.value = product.formatSizeName(raw, state.unitState);
 
             // 4. Average Thickness
+            if (product.skipCalculation) {
+                dom.avgthick.value = '';
+                dom.avgthick.classList.remove('is-warning');
+                dom.avgThickMin1.value = '';
+                return;
+            }
+
             const tW = parseFloat(dom.totalweight.value);
             const effWidth = product.calcEffectiveWidth(num, raw, state.unitState);
             const effLength = product.calcEffectiveLength
@@ -1598,7 +1633,7 @@
                     <td>${escapeHtml(rec.sizename)}</td>
                     <td>${escapeHtml(rec.quantity)}</td>
                     <td>${escapeHtml(rec.totalweight)}</td>
-                    <td>${escapeHtml(rec.avgthick)}</td>
+                    <td>${escapeHtml(rec.avgthick || '-')}</td>
                 `;
                 frag.appendChild(tr);
             }
@@ -1668,7 +1703,10 @@
             const avgthick = dom.avgthick.value;
             const truckno = dom.truckno.value.trim() || 'ไม่ระบุ';
 
-            if (!sizename || !quantity || !totalweight || !avgthick || parseFloat(quantity) <= 0 || parseFloat(totalweight) <= 0) {
+            const product = PRODUCT_MAP.get(state.productId);
+            const requireAvgThick = !product?.skipCalculation;
+
+            if (!sizename || !quantity || !totalweight || (requireAvgThick && !avgthick) || parseFloat(quantity) <= 0 || parseFloat(totalweight) <= 0) {
                 showNotice('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกข้อมูลและคำนวณน้ำหนักให้ครบถ้วนก่อนบันทึก');
                 return;
             }
