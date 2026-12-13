@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="description" content="เว็บแอพสำหรับบันทึกนับสต๊อก และรายงานสรุปสต๊อก ส่วนงานท่อเกรดบี">
-    <meta name="Version" content="2.8">
+    <meta name="Version" content="2.9">
     <title>จดน้ำหนักเหล็กแบน</title>
 
     <style>
@@ -421,7 +421,7 @@
         </div>
 
         <div class="footer">
-            <button type="button" class="footer-link" id="aboutBtn">Version 2.8</button>
+            <button type="button" class="footer-link" id="aboutBtn">Version 2.9</button>
             <p>Powered by Flatbar Division™️</p>
         </div>
     </div>
@@ -529,7 +529,7 @@
         // =========================================================================
         // 1. CONSTANTS & HELPERS
         // =========================================================================
-        const APP_VERSION = '2.8';
+        const APP_VERSION = '2.9';
         const STEEL_DENSITY_FACTOR = 0.00000785; // kg / mm^3
         const DEFAULT_LENGTH_MM = 6000;
         const DEFAULT_LENGTH_FT = 20;
@@ -565,6 +565,13 @@
             return unitToken && unitToken.toLowerCase() === 'm'
                 ? Number((num * 1000).toFixed(2))
                 : num;
+        };
+
+        const stlInToMm = (wholeNum, wholeRaw, fracRaw) => {
+            const fracMm = STL_FRACTION_MM[fracRaw] || 0;
+            const hasInput = wholeRaw !== '' || fracRaw !== '';
+            const whole = Number.isNaN(wholeNum) ? 0 : wholeNum;
+            return hasInput ? (whole * 25.4) + fracMm : NaN;
         };
 
         function parseStlWidth(rawWidth) {
@@ -822,6 +829,262 @@
                             values,
                             unitState: {
                                 widthUnit: parsedWidth.unit,
+                                lengthUnit: isFt ? 'ft' : 'mm',
+                            },
+                        };
+                    },
+                },
+            },
+
+            {
+                id: 'ฉากพับSTL',
+                icon: '🔰',
+                showAvgMinusOne: false,
+                lengthUnitToggle: true,
+                fields: (unitState) => {
+                    if (unitState.widthUnit === 'in') {
+                        return [
+                            {
+                                key: 'stl_width1in1',
+                                label: 'ปีกฉากพับ STL 1 (In)',
+                                placeholder: 'ปีกฉากพับ 1 (นิ้ว)',
+                                type: 'number',
+                                toggleWidthUnitTo: 'mm',
+                            },
+                            {
+                                key: 'stl_width1in2',
+                                label: '',
+                                ariaLabel: 'เศษนิ้ว STL 1',
+                                type: 'select',
+                                options: STL_FRACTION_OPTIONS,
+                            },
+                            {
+                                key: 'stl_width2in1',
+                                label: 'ปีกฉากพับ STL 2 (In)',
+                                placeholder: 'ปีกฉากพับ 2 (นิ้ว)',
+                                type: 'number',
+                                toggleWidthUnitTo: 'mm',
+                            },
+                            {
+                                key: 'stl_width2in2',
+                                label: '',
+                                ariaLabel: 'เศษนิ้ว STL 2',
+                                type: 'select',
+                                options: STL_FRACTION_OPTIONS,
+                            },
+                        ];
+                    }
+                    return [
+                        {
+                            key: 'stl_width1mm',
+                            label: 'ปีกฉากพับ STL 1 (mm)',
+                            placeholder: 'ปีกฉากพับ 1 (มิล)',
+                            type: 'number',
+                            toggleWidthUnitTo: 'in',
+                        },
+                        {
+                            key: 'stl_width2mm',
+                            label: 'ปีกฉากพับ STL 2 (mm)',
+                            placeholder: 'ปีกฉากพับ 2 (มิล)',
+                            type: 'number',
+                            toggleWidthUnitTo: 'in',
+                        },
+                    ];
+                },
+                formatSizeName: (raw, unitState) => {
+                    const t = formatThickness(raw.thickness);
+                    if (!t) return '';
+
+                    const w1Part = unitState.widthUnit === 'in'
+                        ? [raw.stl_width1in1, raw.stl_width1in2].filter(Boolean).join(' ')
+                        : raw.stl_width1mm;
+                    const w2Part = unitState.widthUnit === 'in'
+                        ? [raw.stl_width2in1, raw.stl_width2in2].filter(Boolean).join(' ')
+                        : raw.stl_width2mm;
+                    if (!w1Part || !w2Part) return '';
+
+                    const w1Formatted = unitState.widthUnit === 'in' ? `${w1Part}"` : `${w1Part}mm`;
+                    const w2Formatted = unitState.widthUnit === 'in' ? `${w2Part}"` : `${w2Part}mm`;
+
+                    const lengthVal = unitState.lengthUnit === 'ft' ? raw.lengthft : raw.length;
+                    if (!lengthVal) return '';
+
+                    const lengthFormatted = unitState.lengthUnit === 'ft' ? `${lengthVal}'` : `${lengthVal}mm`;
+                    return `ฉากพับSTL ${t}mm X ${w1Formatted} X ${w2Formatted} X ${lengthFormatted}`;
+                },
+                calcEffectiveWidth: (num, raw, unitState) => {
+                    const w1 = unitState.widthUnit === 'in'
+                        ? stlInToMm(num.stl_width1in1, raw.stl_width1in1, raw.stl_width1in2)
+                        : num.stl_width1mm;
+                    const w2 = unitState.widthUnit === 'in'
+                        ? stlInToMm(num.stl_width2in1, raw.stl_width2in1, raw.stl_width2in2)
+                        : num.stl_width2mm;
+                    return (w1 + w2) - (num.thickness * 2);
+                },
+                calcEffectiveLength: (num, unitState) =>
+                    (unitState.lengthUnit === 'ft' ? num.lengthft * 304.8 : num.length),
+                barcode: {
+                    pattern: /^(ฉากพับ\s*STL)(?:\s*SS400|\s*SPHC)?\s*([\d.]+)(?:\s*mm)?\s*[xX]\s*(.+?)\s*[xX]\s*(.+?)\s*[xX]\s*([\d.]+)\s*(mm|m|ft|['’′])?/i,
+                    parse: (m) => {
+                        const parsedW1 = parseStlWidth(m[3]);
+                        const parsedW2 = parseStlWidth(m[4]);
+                        if (!parsedW1 || !parsedW2 || parsedW1.unit !== parsedW2.unit) {
+                            return { error: 'ไม่สามารถอ่านข้อมูลปีกฉากพับ STL จากบาร์โค้ดได้' };
+                        }
+
+                        const rawLength = parseFloat(m[5]);
+                        const token = (m[6] || '').toLowerCase();
+                        const isFt = token === "'" || token === '’' || token === '′' || token === 'ft';
+
+                        const values = { thickness: parseFloat(m[2]) };
+                        if (parsedW1.unit === 'in') {
+                            values.stl_width1in1 = parsedW1.whole || '';
+                            values.stl_width1in2 = parsedW1.fraction;
+                            values.stl_width2in1 = parsedW2.whole || '';
+                            values.stl_width2in2 = parsedW2.fraction;
+                        } else {
+                            values.stl_width1mm = parsedW1.value;
+                            values.stl_width2mm = parsedW2.value;
+                        }
+
+                        if (isFt) {
+                            values.lengthft = rawLength;
+                        } else {
+                            values.length = toMmLength(rawLength, token);
+                        }
+
+                        return {
+                            values,
+                            unitState: {
+                                widthUnit: parsedW1.unit,
+                                lengthUnit: isFt ? 'ft' : 'mm',
+                            },
+                        };
+                    },
+                },
+            },
+
+            {
+                id: 'รางพับSTL',
+                icon: '🧲',
+                showAvgMinusOne: false,
+                lengthUnitToggle: true,
+                fields: (unitState) => {
+                    if (unitState.widthUnit === 'in') {
+                        return [
+                            {
+                                key: 'stl_uc_width1in1',
+                                label: 'หน้ากว้างรางพับ STL (In)',
+                                placeholder: 'หน้ากว้างรางพับ STL (นิ้ว)',
+                                type: 'number',
+                                toggleWidthUnitTo: 'mm',
+                            },
+                            {
+                                key: 'stl_uc_width1in2',
+                                label: '',
+                                ariaLabel: 'เศษนิ้วหน้ากว้าง STL',
+                                type: 'select',
+                                options: STL_FRACTION_OPTIONS,
+                            },
+                            {
+                                key: 'stl_uc_width2in1',
+                                label: 'ปีกรางพับ STL (In)',
+                                placeholder: 'ปีกรางพับ STL (นิ้ว)',
+                                type: 'number',
+                                toggleWidthUnitTo: 'mm',
+                            },
+                            {
+                                key: 'stl_uc_width2in2',
+                                label: '',
+                                ariaLabel: 'เศษนิ้วปีกรางพับ STL',
+                                type: 'select',
+                                options: STL_FRACTION_OPTIONS,
+                            },
+                        ];
+                    }
+                    return [
+                        {
+                            key: 'stl_uc_width1mm',
+                            label: 'หน้ากว้างรางพับ STL (mm)',
+                            placeholder: 'หน้ากว้างรางพับ (มิล)',
+                            type: 'number',
+                            toggleWidthUnitTo: 'in',
+                        },
+                        {
+                            key: 'stl_uc_width2mm',
+                            label: 'ปีกรางพับ STL (mm)',
+                            placeholder: 'ปีกรางพับ (มิล)',
+                            type: 'number',
+                            toggleWidthUnitTo: 'in',
+                        },
+                    ];
+                },
+                formatSizeName: (raw, unitState) => {
+                    const t = formatThickness(raw.thickness);
+                    if (!t) return '';
+
+                    const w1Part = unitState.widthUnit === 'in'
+                        ? [raw.stl_uc_width1in1, raw.stl_uc_width1in2].filter(Boolean).join(' ')
+                        : raw.stl_uc_width1mm;
+                    const w2Part = unitState.widthUnit === 'in'
+                        ? [raw.stl_uc_width2in1, raw.stl_uc_width2in2].filter(Boolean).join(' ')
+                        : raw.stl_uc_width2mm;
+                    if (!w1Part || !w2Part) return '';
+
+                    const w1Formatted = unitState.widthUnit === 'in' ? `${w1Part}"` : `${w1Part}mm`;
+                    const w2Formatted = unitState.widthUnit === 'in' ? `${w2Part}"` : `${w2Part}mm`;
+
+                    const lengthVal = unitState.lengthUnit === 'ft' ? raw.lengthft : raw.length;
+                    if (!lengthVal) return '';
+
+                    const lengthFormatted = unitState.lengthUnit === 'ft' ? `${lengthVal}'` : `${lengthVal}mm`;
+                    return `รางพับSTL ${t}mm X ${w2Formatted} X ${w1Formatted} X ${w2Formatted} X ${lengthFormatted}`;
+                },
+                calcEffectiveWidth: (num, raw, unitState) => {
+                    const w1 = unitState.widthUnit === 'in'
+                        ? stlInToMm(num.stl_uc_width1in1, raw.stl_uc_width1in1, raw.stl_uc_width1in2)
+                        : num.stl_uc_width1mm;
+                    const w2 = unitState.widthUnit === 'in'
+                        ? stlInToMm(num.stl_uc_width2in1, raw.stl_uc_width2in1, raw.stl_uc_width2in2)
+                        : num.stl_uc_width2mm;
+                    return (w1 + (w2 * 2)) - (num.thickness * 4);
+                },
+                calcEffectiveLength: (num, unitState) =>
+                    (unitState.lengthUnit === 'ft' ? num.lengthft * 304.8 : num.length),
+                barcode: {
+                    pattern: /^(รางพับ(?:\s*STL)?)(?:\s*SS400|\s*SPHC)?\s*([\d.]+)(?:\s*mm)?\s*[xX]\s*(.+?)\s*[xX]\s*(.+?)\s*[xX]\s*(.+?)\s*[xX]\s*([\d.]+)\s*(mm|m|ft|['’′])?/i,
+                    parse: (m) => {
+                        const parsedW2 = parseStlWidth(m[3]); // flange (ปีก)
+                        const parsedW1 = parseStlWidth(m[4]); // web (หน้ากว้าง)
+                        if (!parsedW1 || !parsedW2 || parsedW1.unit !== parsedW2.unit) {
+                            return { error: 'ไม่สามารถอ่านข้อมูลรางพับ STL จากบาร์โค้ดได้' };
+                        }
+
+                        const rawLength = parseFloat(m[6]);
+                        const token = (m[7] || '').toLowerCase();
+                        const isFt = token === "'" || token === '’' || token === '′' || token === 'ft';
+
+                        const values = { thickness: parseFloat(m[2]) };
+                        if (parsedW1.unit === 'in') {
+                            values.stl_uc_width1in1 = parsedW1.whole || '';
+                            values.stl_uc_width1in2 = parsedW1.fraction;
+                            values.stl_uc_width2in1 = parsedW2.whole || '';
+                            values.stl_uc_width2in2 = parsedW2.fraction;
+                        } else {
+                            values.stl_uc_width1mm = parsedW1.value;
+                            values.stl_uc_width2mm = parsedW2.value;
+                        }
+
+                        if (isFt) {
+                            values.lengthft = rawLength;
+                        } else {
+                            values.length = toMmLength(rawLength, token);
+                        }
+
+                        return {
+                            values,
+                            unitState: {
+                                widthUnit: parsedW1.unit,
                                 lengthUnit: isFt ? 'ft' : 'mm',
                             },
                         };
