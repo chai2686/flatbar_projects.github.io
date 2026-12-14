@@ -2,60 +2,71 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="description" content="เว็บแอพสำหรับบันทึกนับสต๊อก และรายงานสรุปสต๊อก ส่วนงานเหล็กแบน">
-    <meta name="Version" content="3.0">
+    <meta name="Version" content="3.2">
     <title>สแกนนับสต็อกเหล็กแบน</title>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+
     <link rel="icon" href="flatbar_fav.ico" type="image/x-icon">
     <link rel="icon" href="flatbar_fav.png" type="image/png">
-    
-    <script src="https://unpkg.com/html5-qrcode"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Pinned fallback QR library for browsers without native BarcodeDetector (e.g. iOS Safari) -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
 
     <style>
         :root {
-            --primary-color: #10b981; 
+            --primary: #10b981;
             --primary-hover: #059669;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --warning: #f59e0b;
             --surface: #ffffff;
             --background: #f1f5f9;
             --text-main: #1e293b;
+            --text-muted: #64748b;
             --border-light: #cbd5e1;
+            --radius: 12px;
         }
 
-        body, html {
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
             margin: 0;
             padding: 0;
-            height: 100%;
+            min-height: 100%;
+            min-height: 100dvh;
             width: 100%;
-            font-family: 'Sarabun', sans-serif;
+            font-family: 'Sarabun', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             background-color: var(--background);
             color: var(--text-main);
+        }
+
+        body {
             display: flex;
             justify-content: center;
             align-items: center;
+            padding: 16px;
         }
 
         .container {
-            width: 90%;
+            width: 100%;
             max-width: 450px;
             background-color: var(--surface);
-            padding: 30px 25px;
+            padding: 28px 24px;
             border-radius: 20px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
             display: flex;
             flex-direction: column;
             align-items: center;
-            box-sizing: border-box;
         }
 
         h2 {
             width: 100%;
             font-size: 22px;
-            font-weight: 600;
-            margin-top: 0;
-            margin-bottom: 25px;
+            font-weight: 700;
+            margin: 0 0 22px;
             color: #0f172a;
             display: flex;
             align-items: center;
@@ -68,32 +79,36 @@
             width: 100%;
             height: 50px;
             font-size: 16px;
-            font-family: 'Sarabun', sans-serif;
+            font-family: inherit;
             padding: 10px 15px;
-            border: 1px solid var(--border-light);
+            border: 1.5px solid var(--border-light);
             border-radius: 10px;
-            box-sizing: border-box;
             background-color: #f8fafc;
+            color: var(--text-main);
             text-align: center;
-            transition: all 0.3s ease;
-            margin-bottom: 15px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+            margin-bottom: 14px;
         }
 
         .text-input:focus {
             outline: none;
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
             background-color: #fff;
         }
 
         #qty-container {
             width: 100%;
             display: none;
-            animation: fadeInDown 0.3s ease-out;
+        }
+
+        #qty-container.visible {
+            display: block;
+            animation: fadeInDown 0.22s ease-out;
         }
 
         @keyframes fadeInDown {
-            from { opacity: 0; transform: translateY(-10px); }
+            from { opacity: 0; transform: translateY(-8px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
@@ -107,26 +122,30 @@
         .button {
             width: 100%;
             height: 50px;
-            font-family: 'Sarabun', sans-serif;
+            font-family: inherit;
             font-size: 16px;
             font-weight: 600;
             border: none;
             border-radius: 10px;
             cursor: pointer;
-            transition: transform 0.1s, background-color 0.2s;
-            display: flex;
+            transition: transform 0.1s ease, background-color 0.18s ease, opacity 0.18s ease;
+            display: inline-flex;
             justify-content: center;
             align-items: center;
             gap: 8px;
         }
 
-        .button:active { transform: scale(0.96); }
-        .btn-scan { background-color: var(--text-main); color: white; }
+        .button:active { transform: scale(0.97); }
+        .button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .btn-scan { background-color: var(--text-main); color: #fff; }
         .btn-scan:hover { background-color: #0f172a; }
-        .btn-primary { background-color: var(--primary-color); color: white; }
+        .btn-primary { background-color: var(--primary); color: #fff; }
         .btn-primary:hover { background-color: var(--primary-hover); }
-        .btn-secondary { background-color: #e2e8f0; color: #475569; }
+        .btn-secondary { background-color: #e2e8f0; color: #334155; }
         .btn-secondary:hover { background-color: #cbd5e1; }
+        .btn-cancel { background-color: var(--danger); color: #fff; margin-top: 14px; }
+        .btn-cancel:hover { background-color: var(--danger-hover); }
 
         .toggle-container {
             display: flex;
@@ -134,21 +153,21 @@
             justify-content: space-between;
             gap: 10px;
             width: 100%;
-            margin-top: 25px;
-            padding: 15px 10px;
+            margin-top: 22px;
+            padding: 14px 12px;
             background-color: #f8fafc;
             border: 1px solid var(--border-light);
-            border-radius: 12px;
-            box-sizing: border-box;
+            border-radius: var(--radius);
         }
 
         .dropdown-select {
             flex: 1;
+            min-width: 0;
             max-width: 130px;
             padding: 8px 10px;
             border-radius: 8px;
             border: 1px solid var(--border-light);
-            font-family: 'Sarabun', sans-serif;
+            font-family: inherit;
             font-size: 14px;
             background-color: #fff;
             color: var(--text-main);
@@ -157,20 +176,21 @@
         }
 
         .dropdown-select:focus {
-            border-color: var(--primary-color);
+            border-color: var(--primary);
         }
 
         .toggle-group {
             display: flex;
             align-items: center;
             gap: 8px;
+            flex-shrink: 0;
         }
 
         .toggle-label {
             font-size: 14px;
             font-weight: 500;
             color: var(--text-main);
-            text-align: right;
+            white-space: nowrap;
         }
 
         .switch {
@@ -181,115 +201,235 @@
             flex-shrink: 0;
         }
 
-        .switch input { opacity: 0; width: 0; height: 0; }
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
 
         .slider {
             position: absolute;
             cursor: pointer;
-            top: 0; left: 0; right: 0; bottom: 0;
+            inset: 0;
             background-color: #cbd5e1;
-            transition: .4s;
+            transition: background-color 0.25s ease;
             border-radius: 34px;
         }
 
-        .slider:before {
+        .slider::before {
             position: absolute;
             content: "";
-            height: 18px; width: 18px;
-            left: 3px; bottom: 3px;
-            background-color: white;
-            transition: .4s;
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #fff;
+            transition: transform 0.25s ease;
             border-radius: 50%;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
         }
 
-        input:checked + .slider { background-color: var(--primary-color); }
-        input:checked + .slider:before { transform: translateX(20px); }
-
-        #overlay {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(15, 23, 42, 0.75);
-            backdrop-filter: blur(4px);
-            z-index: 999;
-        }
-
-        #qr-popup {
-            display: none;
-            position: fixed;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            background: #fff;
-            padding: 20px;
-            border-radius: 16px;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-            z-index: 1000;
-            width: 90%;
-            max-width: 400px;
-            box-sizing: border-box;
-        }
-
-        #qr-reader {
-            width: 100%;
-            border-radius: 8px;
-            overflow: hidden;
-            border: none !important;
-        }
-        
-        #qr-reader video {
-            border-radius: 8px;
-        }
-
-        .btn-cancel {
-            width: 100%;
-            margin-top: 15px;
-            background-color: #ef4444;
-            color: white;
-        }
-        .btn-cancel:hover { background-color: #dc2626; }
+        .switch input:checked + .slider { background-color: var(--primary); }
+        .switch input:checked + .slider::before { transform: translateX(20px); }
 
         .footer-text {
             width: 100%;
             display: flex;
             justify-content: space-between;
-            margin-top: 30px;
+            align-items: center;
+            margin-top: 26px;
             font-size: 12px;
             color: #94a3b8;
         }
 
-        .footer-text span { cursor: pointer; transition: color 0.2s; }
-        .footer-text span:hover { color: var(--primary-color); }
+        .footer-btn {
+            background: none;
+            border: none;
+            padding: 0;
+            font: inherit;
+            color: inherit;
+            cursor: pointer;
+            transition: color 0.18s ease;
+        }
+        .footer-btn:hover { color: var(--primary); }
+
+        /* Scanner Modal */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        .modal-backdrop.active { display: flex; }
+
+        .modal-card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .modal-card h3 {
+            margin: 0 0 14px;
+            font-size: 18px;
+            color: #0f172a;
+        }
+
+        .native-scanner-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .native-scanner-wrap video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .scanner-reticle {
+            position: absolute;
+            inset: 16%;
+            border: 2.5px solid rgba(16, 185, 129, 0.95);
+            border-radius: 12px;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
+            pointer-events: none;
+        }
+
+        #qr-reader {
+            width: 100%;
+            border-radius: 10px;
+            overflow: hidden;
+            border: none !important;
+        }
+
+        #qr-reader video {
+            border-radius: 10px;
+        }
+
+        .scanner-status {
+            margin-top: 10px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .hidden { display: none !important; }
+
+        /* Lightweight Built-in Alert Modal (Replaces SweetAlert2 CDN) */
+        #dialog-backdrop { z-index: 1100; }
+
+        .dialog-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 12px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .dialog-icon.warning { background: #fef3c7; color: #b45309; }
+        .dialog-icon.error { background: #fee2e2; color: #b91c1c; }
+        .dialog-icon.success { background: #d1fae5; color: #047857; }
+
+        .dialog-message {
+            margin: 0 0 18px;
+            font-size: 15px;
+            line-height: 1.5;
+            color: var(--text-muted);
+            white-space: pre-line;
+        }
+
+        /* Lightweight Toast */
+        .toast {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 1200;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: calc(100vw - 32px);
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: #0f172a;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 10px 20px rgba(15, 23, 42, 0.2);
+            opacity: 0;
+            transform: translateY(-12px);
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .toast.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast.success { background: #065f46; }
+        .toast.error { background: #991b1b; }
     </style>
 </head>
 <body>
-    <div class="container">
+    <main class="container">
         <h2>🏷️ สแกนนับสต็อกเหล็กแบน</h2>
-        
-        <input type="text" id="qr-input01" class="text-input" placeholder="พิมพ์เลขบันเดิ้ลที่นี่หากสแกนไม่ติด...">
-        
+
+        <input
+            type="text"
+            id="qr-input01"
+            class="text-input"
+            placeholder="พิมพ์เลขบันเดิ้ลที่นี่หากสแกนไม่ติด..."
+            autocomplete="off"
+            inputmode="text"
+        >
+
         <div id="qty-container">
-            <input type="number" id="qty-input" class="text-input" placeholder="ระบุจำนวน (Quantity)...">
+            <input
+                type="number"
+                id="qty-input"
+                class="text-input"
+                placeholder="ระบุจำนวน (Quantity)..."
+                min="1"
+                step="any"
+                inputmode="decimal"
+            >
         </div>
-        
+
         <div class="button-group">
-            <button id="open-scanner01" class="button btn-scan">
-                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7V4h3m10 3V4h-3M4 17v3h3m10-3v3h-3M9 9h6v6H9z"></path></svg>
+            <button type="button" id="open-scanner01" class="button btn-scan">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 7V4h3m10 3V4h-3M4 17v3h3m10-3v3h-3M9 9h6v6H9z"></path>
+                </svg>
                 เปิดกล้องสแกน QR
             </button>
-            <button id="savebutton" onclick="save()" class="button btn-primary">💾 บันทึกข้อมูล</button>
-            <button id="reportbutton" onclick="goToReport()" class="button btn-secondary">📋 ตารางรายงาน</button>
+            <button type="button" id="savebutton" class="button btn-primary">💾 บันทึกข้อมูล</button>
+            <button type="button" id="reportbutton" class="button btn-secondary">📋 ตารางรายงาน</button>
         </div>
 
         <div class="toggle-container">
-            <select id="extra-dropdown" class="dropdown-select">
+            <select id="extra-dropdown" class="dropdown-select" aria-label="เลือกโซน">
                 <option value="" selected disabled>โซน</option>
                 <option value="K2">K2</option>
                 <option value="K4">K4</option>
                 <option value="K6">K6</option>
                 <option value="K8">K8</option>
             </select>
-            <select id="extra-dropdown2" class="dropdown-select">
+            <select id="extra-dropdown2" class="dropdown-select" aria-label="เลือกกอง">
                 <option value="" selected disabled>กอง</option>
                 <option value="1">กองที่ 1</option>
                 <option value="2">กองที่ 2</option>
@@ -304,276 +444,513 @@
                 </label>
             </div>
         </div>
-        
-        <div class="footer-text">
+
+        <footer class="footer-text">
             <span>Powered by Flatbar Division™️</span>
-            <span onclick="about()">Version 3.0</span>
+            <button type="button" id="about-btn" class="footer-btn">Version 3.2</button>
+        </footer>
+    </main>
+
+    <!-- QR Scanner Modal -->
+    <div id="overlay" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="scanner-title">
+        <div id="qr-popup" class="modal-card">
+            <h3 id="scanner-title">สแกนคิวอาร์โค้ด</h3>
+            <div id="native-scanner-wrap" class="native-scanner-wrap hidden">
+                <video id="native-qr-video" playsinline autoplay muted></video>
+                <div class="scanner-reticle"></div>
+            </div>
+            <div id="qr-reader" class="hidden"></div>
+            <div id="scanner-status" class="scanner-status">กำลังเปิดกล้อง...</div>
+            <button type="button" id="close-scanner-btn" class="button btn-cancel">ยกเลิก</button>
         </div>
     </div>
 
-    <div id="overlay"></div>
-    <div id="qr-popup">
-        <h3 style="margin-top: 0; text-align: center; color: #334155;">สแกนคิวอาร์โค้ด</h3>
-        <div id="qr-reader"></div>
-        <button onclick="closeScanner()" class="button btn-cancel">ยกเลิก</button>
+    <!-- Lightweight Alert Dialog -->
+    <div id="dialog-backdrop" class="modal-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="dialog-title">
+        <div class="modal-card" style="max-width: 340px;">
+            <div id="dialog-icon" class="dialog-icon warning" aria-hidden="true">!</div>
+            <h3 id="dialog-title">แจ้งเตือน</h3>
+            <p id="dialog-message" class="dialog-message"></p>
+            <button type="button" id="dialog-ok-btn" class="button btn-primary">ตกลง</button>
+        </div>
     </div>
 
+    <!-- Lightweight Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
     <script>
-        const overlay = document.getElementById('overlay');
-        const popup = document.getElementById('qr-popup');
-        const continuousscan = document.getElementById('continuousscan');
-        const qrInput = document.getElementById('qr-input01');
-        const qtyContainer = document.getElementById('qty-container');
-        const qtyInput = document.getElementById('qty-input');
-        const extraDropdown = document.getElementById('extra-dropdown');
-        const extraDropdown2 = document.getElementById('extra-dropdown2');
-        
-        let html5QrCode;
-        
-        // 1. ADDED GLOBAL VARIABLE FOR LAST SCANNED BUNDLE
-        let lastScannedBundle = ""; 
+    (() => {
+        'use strict';
 
-        const Toast = Swal.mixin({
-            toast: true,
-            position: 'top-end',
-            showConfirmButton: false,
-            timer: 1000,
-            timerProgressBar: true
+        // =====================================================================
+        // 1. CONSTANTS & CONFIGURATION
+        // =====================================================================
+        const ZONE_FORM_URLS = Object.freeze({
+            K2: 'https://docs.google.com/forms/d/e/1FAIpQLSd6EaEl-bCgvSQe5Y061Vfw22AbJEl_JttIlU4QWEpZk_8jhA/formResponse',
+            K4: 'https://docs.google.com/forms/d/e/1FAIpQLSd4v8-RGHQlOOlgK22Uo5BKoMV_5FGEEXdzvYc7R55qst5F3w/formResponse',
+            K6: 'https://docs.google.com/forms/d/e/1FAIpQLSczl2gxIYUe39QwTFXygAbdQL0w5pM_OmG3vvpI0_M6P0Wrsw/formResponse',
+            K8: 'https://docs.google.com/forms/d/e/1FAIpQLScninzNeK3i4bYilcrwy8h21C53xiBBOR0fKCGV9MKOaxA7xw/formResponse',
         });
 
-        qrInput.addEventListener('focus', () => {
-            qtyContainer.style.display = 'block';
+        const FORM_FIELDS = Object.freeze({
+            gate: 'entry.2038874200',
+            location: 'entry.1977700589',
+            bundle: 'entry.1878075899',
+            quantity: 'entry.529030738',
         });
-        
-        qrInput.addEventListener('focusout', () => {
-            if (qrInput.value === "") {
-                qtyContainer.style.display = 'none';
+
+        const REPORT_URL = 'https://docs.google.com/spreadsheets/d/1jTH3F4vXOHyGtHbuaIgs8EwBuBHbqo-BziLlmE2ABjI/edit';
+        const VERSION_LOG_URL = 'https://chai2686.github.io/flatbar_projects.github.io/version_history.log';
+
+        // Safe O(n) regex for 10-digit bundle IDs (replaces vulnerable ReDoS pattern)
+        const BUNDLE_ID_REGEX = /^\d{10}$/;
+
+        // =====================================================================
+        // 2. CACHED DOM REFERENCES & APP STATE
+        // =====================================================================
+        const dom = {
+            qrInput: document.getElementById('qr-input01'),
+            qtyContainer: document.getElementById('qty-container'),
+            qtyInput: document.getElementById('qty-input'),
+            zoneSelect: document.getElementById('extra-dropdown'),
+            pileSelect: document.getElementById('extra-dropdown2'),
+            continuousScan: document.getElementById('continuousscan'),
+            openScannerBtn: document.getElementById('open-scanner01'),
+            saveBtn: document.getElementById('savebutton'),
+            reportBtn: document.getElementById('reportbutton'),
+            aboutBtn: document.getElementById('about-btn'),
+            // Scanner modal
+            scannerBackdrop: document.getElementById('overlay'),
+            nativeScannerWrap: document.getElementById('native-scanner-wrap'),
+            nativeVideo: document.getElementById('native-qr-video'),
+            html5Reader: document.getElementById('qr-reader'),
+            scannerStatus: document.getElementById('scanner-status'),
+            closeScannerBtn: document.getElementById('close-scanner-btn'),
+            // Dialog & Toast
+            dialogBackdrop: document.getElementById('dialog-backdrop'),
+            dialogIcon: document.getElementById('dialog-icon'),
+            dialogTitle: document.getElementById('dialog-title'),
+            dialogMessage: document.getElementById('dialog-message'),
+            dialogOkBtn: document.getElementById('dialog-ok-btn'),
+            toast: document.getElementById('toast'),
+        };
+
+        const state = {
+            lastScannedBundle: '',
+            // Scanner lifecycle locks (prevents race conditions & duplicate callbacks)
+            isScannerOpen: false,
+            isHandlingScan: false,
+            nativeStream: null,
+            nativeScanTimer: 0,
+            html5QrCode: null,
+            reopenTimer: 0,
+            // Shared AudioContext (prevents AudioContext limit leak after 6 scans)
+            audioCtx: null,
+            // UI timers/callbacks
+            toastTimer: 0,
+            dialogOnClose: null,
+        };
+
+        // =====================================================================
+        // 3. SAFE DIALOG, TOAST & AUDIO UTILITIES
+        // =====================================================================
+        function showAlert(title, message, type = 'warning', onClose = null) {
+            dom.dialogTitle.textContent = title;
+            dom.dialogMessage.textContent = message;
+            dom.dialogIcon.className = `dialog-icon ${type}`;
+            dom.dialogIcon.textContent = type === 'error' ? '✕' : type === 'success' ? '✓' : '!';
+            state.dialogOnClose = onClose;
+            dom.dialogBackdrop.classList.add('active');
+            dom.dialogOkBtn.focus();
+        }
+
+        function closeAlert() {
+            if (!dom.dialogBackdrop.classList.contains('active')) return;
+            dom.dialogBackdrop.classList.remove('active');
+            const cb = state.dialogOnClose;
+            state.dialogOnClose = null;
+            if (typeof cb === 'function') cb();
+        }
+
+        function showToast(message, type = 'success') {
+            clearTimeout(state.toastTimer);
+            dom.toast.textContent = `${type === 'success' ? '✅' : '⚠️'} ${message}`;
+            dom.toast.className = `toast ${type} visible`;
+            state.toastTimer = setTimeout(() => {
+                dom.toast.classList.remove('visible');
+            }, 1400);
+        }
+
+        function beep() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+
+                if (!state.audioCtx) {
+                    state.audioCtx = new AudioCtx();
+                }
+                if (state.audioCtx.state === 'suspended') {
+                    state.audioCtx.resume();
+                }
+
+                const now = state.audioCtx.currentTime;
+                const oscillator = state.audioCtx.createOscillator();
+                const gainNode = state.audioCtx.createGain();
+
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(1200, now);
+
+                gainNode.gain.setValueAtTime(0.35, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+
+                oscillator.connect(gainNode);
+                gainNode.connect(state.audioCtx.destination);
+
+                oscillator.start(now);
+                oscillator.stop(now + 0.1);
+            } catch {
+                // Ignore audio errors on restricted devices
             }
-        });
+        }
 
-        qrInput.addEventListener('input', () => {
-            qtyContainer.style.display = 'block';
-        });
+        function syncQtyVisibility() {
+            const shouldShow =
+                dom.qrInput.value.trim() !== '' ||
+                document.activeElement === dom.qrInput ||
+                document.activeElement === dom.qtyInput;
+            dom.qtyContainer.classList.toggle('visible', shouldShow);
+        }
 
-        document.getElementById('open-scanner01').addEventListener('click', () => {
-            openScanner()
-        });
-
-        qrInput.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter') {
-                event.preventDefault(); 
-                save();                 
+        // =====================================================================
+        // 4. QR SCANNER (Native BarcodeDetector + Pinned html5-qrcode Fallback)
+        // =====================================================================
+        async function stopScannerResources() {
+            if (state.nativeScanTimer) {
+                clearInterval(state.nativeScanTimer);
+                state.nativeScanTimer = 0;
             }
-        });
-		
-		qtyInput.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter') {
-                event.preventDefault(); 
-                save();                 
+            if (state.nativeStream) {
+                state.nativeStream.getTracks().forEach((track) => track.stop());
+                state.nativeStream = null;
             }
-        });
-        
-        function openScanner() {
-            overlay.style.display = 'block';
-            popup.style.display = 'block';
+            dom.nativeVideo.srcObject = null;
 
-            html5QrCode = new Html5Qrcode("qr-reader");
+            if (state.html5QrCode) {
+                const instance = state.html5QrCode;
+                state.html5QrCode = null;
+                try {
+                    if (instance.isScanning) {
+                        await instance.stop();
+                    }
+                    await instance.clear();
+                } catch {
+                    // Ignore teardown errors if scanner wasn't fully started
+                }
+            }
+        }
 
-            const qrboxFunction = function(viewfinderWidth, viewfinderHeight) {
-                let minEdgePercentage = 0.7; 
-                let minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight);
-                let qrboxSize = Math.floor(minEdgeSize * minEdgePercentage);
-                return {
-                    width: qrboxSize,
-                    height: qrboxSize
-                };
+        async function closeScanner() {
+            clearTimeout(state.reopenTimer);
+            state.isScannerOpen = false;
+            state.isHandlingScan = false;
+            dom.scannerBackdrop.classList.remove('active');
+            dom.nativeScannerWrap.classList.add('hidden');
+            dom.html5Reader.classList.add('hidden');
+            await stopScannerResources();
+        }
+
+        async function handleDecodedQr(decodedText) {
+            // Strict lock prevents 20fps duplicate callbacks before camera stops
+            if (state.isHandlingScan || !state.isScannerOpen) return;
+            state.isHandlingScan = true;
+
+            dom.qrInput.value = decodedText.trim();
+            syncQtyVisibility();
+            beep();
+
+            await closeScanner();
+
+            if (dom.continuousScan.checked) {
+                const saved = save();
+                // Only reopen camera if save succeeded (never reopen over validation/double-scan prompts)
+                if (saved) {
+                    state.reopenTimer = setTimeout(() => {
+                        if (dom.continuousScan.checked && !state.isScannerOpen) {
+                            openScanner();
+                        }
+                    }, 450);
+                }
+            }
+        }
+
+        async function startNativeScanner() {
+            dom.nativeScannerWrap.classList.remove('hidden');
+            dom.html5Reader.classList.add('hidden');
+            dom.scannerStatus.textContent = 'กำลังเปิดกล้อง...';
+
+            const stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: 'environment' } },
+                audio: false,
+            });
+
+            if (!state.isScannerOpen) {
+                stream.getTracks().forEach((t) => t.stop());
+                return;
+            }
+
+            state.nativeStream = stream;
+            dom.nativeVideo.srcObject = stream;
+            await dom.nativeVideo.play();
+
+            let detector;
+            try {
+                detector = new window.BarcodeDetector({
+                    formats: ['qr_code', 'code_128', 'code_39', 'ean_13', 'data_matrix'],
+                });
+            } catch {
+                detector = new window.BarcodeDetector();
+            }
+
+            dom.scannerStatus.textContent = 'ส่องกล้องไปที่คิวอาร์โค้ด...';
+
+            // 150ms poll interval (~6.7 fps) balances fast reads with low mobile CPU/battery load
+            state.nativeScanTimer = setInterval(async () => {
+                if (!state.nativeStream || state.isHandlingScan || dom.nativeVideo.readyState < 2) return;
+                try {
+                    const codes = await detector.detect(dom.nativeVideo);
+                    if (codes && codes.length > 0 && codes[0].rawValue) {
+                        handleDecodedQr(codes[0].rawValue);
+                    }
+                } catch {
+                    // Ignore transient decode frame errors
+                }
+            }, 150);
+        }
+
+        async function startHtml5QrScanner() {
+            if (typeof window.Html5Qrcode !== 'function') {
+                throw new Error('ไม่พบไลบรารีสแกน QR (กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต)');
+            }
+
+            dom.nativeScannerWrap.classList.add('hidden');
+            dom.html5Reader.classList.remove('hidden');
+            dom.scannerStatus.textContent = 'กำลังเปิดกล้อง...';
+
+            const scanner = new window.Html5Qrcode('qr-reader');
+            state.html5QrCode = scanner;
+
+            const qrboxFunction = (viewfinderWidth, viewfinderHeight) => {
+                const size = Math.floor(Math.min(viewfinderWidth, viewfinderHeight) * 0.7);
+                return { width: size, height: size };
             };
 
-            html5QrCode.start(
-                { facingMode: "environment" },
-                { 
-                    fps: 20, 
-                    qrbox: qrboxFunction,
-                    disableFlip: false 
-                },
-                qrCodeMessage => {
-                    document.getElementById('qr-input01').value = qrCodeMessage;
-                    beep();
-                    closeScanner();
-                    if (continuousscan.checked) {
-                        save();
-                        setTimeout(openScanner, 600);
-                    }
-                },
-                errorMessage => { 
+            await scanner.start(
+                { facingMode: 'environment' },
+                { fps: 10, qrbox: qrboxFunction, disableFlip: false },
+                (decodedText) => handleDecodedQr(decodedText),
+                () => {}
+            );
+
+            dom.scannerStatus.textContent = 'ส่องกล้องไปที่คิวอาร์โค้ด...';
+        }
+
+        async function openScanner() {
+            if (state.isScannerOpen) return;
+            clearTimeout(state.reopenTimer);
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showAlert('ไม่สามารถเปิดกล้องได้', 'เบราว์เซอร์นี้ไม่รองรับการเปิดกล้อง หรือต้องใช้งานผ่าน HTTPS', 'error');
+                return;
+            }
+
+            state.isScannerOpen = true;
+            state.isHandlingScan = false;
+            dom.scannerBackdrop.classList.add('active');
+
+            try {
+                if ('BarcodeDetector' in window) {
+                    await startNativeScanner();
+                } else {
+                    await startHtml5QrScanner();
                 }
-            ).catch(err => {
-                Swal.fire('ข้อผิดพลาด', 'ไม่สามารถเข้าถึงกล้องได้: ' + err, 'error');
-                closeScanner();
+            } catch (err) {
+                await closeScanner();
+                const detail = err && err.message ? err.message : 'กรุณาอนุญาตการใช้กล้องและใช้งานผ่าน HTTPS';
+                showAlert('ข้อผิดพลาด', `ไม่สามารถเข้าถึงกล้องได้: ${detail}`, 'error');
+            }
+        }
+
+        // =====================================================================
+        // 5. VALIDATION & SUBMISSION
+        // =====================================================================
+        function parsePositiveQty(raw) {
+            if (raw === '' || raw === null || raw === undefined) return NaN;
+            const num = Number(raw);
+            return Number.isFinite(num) && num > 0 ? num : NaN;
+        }
+
+        function submitFormRecord(baseUrl, { bundle, quantity, zone, pile }) {
+            const body = new URLSearchParams({
+                [FORM_FIELDS.bundle]: bundle,
+                [FORM_FIELDS.quantity]: String(quantity),
+                [FORM_FIELDS.gate]: zone,
+                [FORM_FIELDS.location]: pile,
             });
-        }
-        
-        function closeScanner() {
-            overlay.style.display = 'none';
-            popup.style.display = 'none';
-            if (html5QrCode) {
-                html5QrCode.stop().then(() => {
-                    html5QrCode.clear();
-                }).catch(err => console.log(err));
-            }
-        }
-        
-        function save() {
-            const k2url = "https://docs.google.com/forms/d/e/1FAIpQLSd6EaEl-bCgvSQe5Y061Vfw22AbJEl_JttIlU4QWEpZk_8jhA/formResponse?usp=pp_url";
-            const k4url = "https://docs.google.com/forms/d/e/1FAIpQLSd4v8-RGHQlOOlgK22Uo5BKoMV_5FGEEXdzvYc7R55qst5F3w/formResponse?usp=pp_url";
-            const k6url = "https://docs.google.com/forms/d/e/1FAIpQLSczl2gxIYUe39QwTFXygAbdQL0w5pM_OmG3vvpI0_M6P0Wrsw/formResponse?usp=pp_url";
-            const k8url = "https://docs.google.com/forms/d/e/1FAIpQLScninzNeK3i4bYilcrwy8h21C53xiBBOR0fKCGV9MKOaxA7xw/formResponse?usp=pp_url";
-            
-            const entrygate = "&entry.2038874200=";
-            const entrylocation = "&entry.1977700589=";
-            const entrybundle = "&entry.1878075899=";
-            const entryquantity = "&entry.529030738=";
-            
-            var url = "";
-            const zonename = extraDropdown.value;
-            const pilename = extraDropdown2.value;
-            
-            if (!zonename) {
-                Swal.fire('แจ้งเตือน', 'กรุณาระบุโซน', 'warning').then(() => qrInput.focus());
-                return;
-            }
-            if (!pilename) {
-                Swal.fire('แจ้งเตือน', 'กรุณาระบุกอง', 'warning').then(() => qrInput.focus());
-                return;
-            }
-            
-            if (zonename === "K2") url = k2url;
-            else if (zonename === "K4") url = k4url;
-            else if (zonename === "K6") url = k6url;
-            else if (zonename === "K8") url = k8url;
-            
-            let qrinputtext = document.getElementById('qr-input01').value.trim();
-            let qtyinputtext = document.getElementById('qty-input').value.trim();
 
-            if (!qrinputtext) {
-                Swal.fire('แจ้งเตือน', 'กรุณาสแกนหรือกรอกเลขบันเดิ้ล', 'warning');
-                return;
-            }
-            
-            let qrinput = qrinputtext.split('*');
+            // POST + no-cors + keepalive avoids GET caching and survives fast page transitions
+            fetch(baseUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                keepalive: true,
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: body.toString(),
+            }).catch(() => {
+                showToast('ส่งข้อมูลไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต', 'error');
+            });
 
-            // ---------------------------------------------------------
-            // 2. NEW LOGIC: Check for double scan and handle it
-            // ---------------------------------------------------------
-            if (qrinput[0] === lastScannedBundle) {
-                // If it's a double scan, strip out the extra QR data 
-                // so it forces the system to ask for a manual quantity.
-                qrinputtext = qrinput[0];
-                qrinput = [qrinputtext]; // Reconstruct array with just the bundle
-                
-                if (!qtyinputtext) {
-                    Swal.fire('แจ้งเตือน', 'สแกนซ้ำ! กรุณาระบุจำนวน (Qty)', 'warning');
-                    qtyContainer.style.display = 'block';
-                    qtyInput.focus();
-                    return; // Stop the save process until user inputs quantity
-                }
-            } else {
-                // If it's a new bundle, update the global variable
-                lastScannedBundle = qrinput[0];
-            }
-            // ---------------------------------------------------------
-            
-            let starCount = qrinput.length - 1;
-            
-            if (starCount !== 5 && starCount !== 4 && !qtyinputtext) {
-                Swal.fire('แจ้งเตือน', 'กรุณาระบุจำนวน', 'warning');
-                qtyContainer.style.display = 'block';
-                qtyInput.focus();
-                return;
-            }
-            
-            if (starCount === 5 || starCount === 4) {
-                var bundle = qrinput[0];
-                var quantity = qrinput[3];
-                
-                url += entrybundle + encodeURIComponent(bundle) + 
-                       entryquantity + encodeURIComponent(quantity) + 
-                       entrygate + encodeURIComponent(zonename) + 
-                       entrylocation + encodeURIComponent(pilename);
-                
-                submitViaImage(url, bundle);
-            } else {
-                var filter = /^((\+[1-9]{1,4}[ \-]*)|(\([0-9]{2,3}\)[ \-]*)|([0-9]{2,4})[ \-]*)*?[0-9]{3,4}?[ \-]*[0-9]{3,4}?$/;
-                
-                if (!filter.test(qrinputtext)) {
-                    Swal.fire('ข้อผิดพลาด', 'รูปแบบเลขบันเดิ้ลไม่ถูกต้อง', 'error');
-                    return;
-                }
-                if (qrinputtext.length !== 10) {
-                    Swal.fire('ข้อผิดพลาด', 'กรุณาใส่เลขบันเดิ้ล 10 หลัก', 'error');
-                    return;
-                }
-                if (qtyinputtext === "") {
-                    Swal.fire('ข้อผิดพลาด', 'กรุณาระบุจำนวน', 'error');
-                    return;
-                }
-                
-                url += entrybundle + encodeURIComponent(qrinputtext) + 
-                       entryquantity + encodeURIComponent(qtyinputtext) + 
-                       entrygate + encodeURIComponent(zonename) + 
-                       entrylocation + encodeURIComponent(pilename);
-                
-                submitViaImage(url, qrinputtext);
-            }
-        }
-
-        function submitViaImage(url, bundleId) {
-            var img = document.createElement("img");
-            img.src = url;
-            
+            state.lastScannedBundle = bundle;
             resetInputs();
-            showSuccessToast(bundleId);
+            showToast(`บันทึกสำเร็จ: ${bundle}`, 'success');
+        }
+
+        function save() {
+            const zone = dom.zoneSelect.value;
+            const pile = dom.pileSelect.value;
+
+            if (!zone || !ZONE_FORM_URLS[zone]) {
+                showAlert('แจ้งเตือน', 'กรุณาระบุโซน', 'warning', () => dom.zoneSelect.focus());
+                return false;
+            }
+            if (!pile) {
+                showAlert('แจ้งเตือน', 'กรุณาระบุกอง', 'warning', () => dom.pileSelect.focus());
+                return false;
+            }
+
+            const rawQr = dom.qrInput.value.trim();
+            const rawQty = dom.qtyInput.value.trim();
+
+            if (!rawQr) {
+                showAlert('แจ้งเตือน', 'กรุณาสแกนหรือกรอกเลขบันเดิ้ล', 'warning', () => dom.qrInput.focus());
+                return false;
+            }
+
+            let parts = rawQr.split('*');
+            const bundleCandidate = parts[0].trim();
+            const isDoubleScan = bundleCandidate !== '' && bundleCandidate === state.lastScannedBundle;
+
+            // Double scan: strip QR payload and require manual quantity confirmation
+            if (isDoubleScan) {
+                dom.qrInput.value = bundleCandidate;
+                parts = [bundleCandidate];
+
+                if (!rawQty) {
+                    dom.qtyContainer.classList.add('visible');
+                    showAlert('แจ้งเตือน', 'สแกนซ้ำ! กรุณาระบุจำนวน (Qty)', 'warning', () => dom.qtyInput.focus());
+                    return false;
+                }
+            }
+
+            const starCount = parts.length - 1;
+            const isStructuredQr = !isDoubleScan && (starCount === 4 || starCount === 5);
+
+            if (isStructuredQr) {
+                const bundle = bundleCandidate;
+                const qty = parsePositiveQty((parts[3] || '').trim());
+
+                if (!bundle) {
+                    showAlert('ข้อผิดพลาด', 'ไม่พบเลขบันเดิ้ลในคิวอาร์โค้ด', 'error', () => dom.qrInput.focus());
+                    return false;
+                }
+                if (Number.isNaN(qty)) {
+                    dom.qtyContainer.classList.add('visible');
+                    showAlert('ข้อผิดพลาด', 'จำนวนในคิวอาร์โค้ดไม่ถูกต้อง กรุณาระบุจำนวนเอง', 'error', () => dom.qtyInput.focus());
+                    return false;
+                }
+
+                submitFormRecord(ZONE_FORM_URLS[zone], { bundle, quantity: qty, zone, pile });
+                return true;
+            }
+
+            // Manual entry or double-scan manual confirmation
+            if (!BUNDLE_ID_REGEX.test(bundleCandidate)) {
+                showAlert('ข้อผิดพลาด', 'กรุณาใส่เลขบันเดิ้ลตัวเลข 10 หลักให้ถูกต้อง', 'error', () => dom.qrInput.focus());
+                return false;
+            }
+
+            const manualQty = parsePositiveQty(rawQty);
+            if (Number.isNaN(manualQty)) {
+                dom.qtyContainer.classList.add('visible');
+                showAlert('แจ้งเตือน', 'กรุณาระบุจำนวนที่มากกว่า 0', 'warning', () => dom.qtyInput.focus());
+                return false;
+            }
+
+            submitFormRecord(ZONE_FORM_URLS[zone], {
+                bundle: bundleCandidate,
+                quantity: manualQty,
+                zone,
+                pile,
+            });
+            return true;
         }
 
         function resetInputs() {
-            document.getElementById('qr-input01').value = "";
-            document.getElementById('qty-input').value = "";
-            document.getElementById('qty-container').style.display = "none";
-            qrInput.focus();
+            dom.qrInput.value = '';
+            dom.qtyInput.value = '';
+            dom.qtyContainer.classList.remove('visible');
+            dom.qrInput.focus();
         }
 
-        function showSuccessToast(bundleId) {
-            Toast.fire({
-                icon: 'success',
-                title: 'บันทึกสำเร็จ: ' + bundleId
-            });
-        }
-        
-        function goToReport() {
-            window.open("https://docs.google.com/spreadsheets/d/1jTH3F4vXOHyGtHbuaIgs8EwBuBHbqo-BziLlmE2ABjI/edit", "_blank");
-        }
-            
-        function beep() {
-            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            const oscillator = audioCtx.createOscillator();
-            const gainNode = audioCtx.createGain();
+        // =====================================================================
+        // 6. EVENT BINDINGS
+        // =====================================================================
+        dom.qrInput.addEventListener('focus', syncQtyVisibility);
+        dom.qrInput.addEventListener('input', syncQtyVisibility);
+        dom.qrInput.addEventListener('focusout', () => setTimeout(syncQtyVisibility, 0));
+        dom.qtyInput.addEventListener('focusout', () => setTimeout(syncQtyVisibility, 0));
 
-            oscillator.type = "sine";
-            oscillator.frequency.setValueAtTime(1200, audioCtx.currentTime);
-            
-            gainNode.gain.setValueAtTime(1, audioCtx.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+        const handleEnterSave = (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                save();
+            }
+        };
+        dom.qrInput.addEventListener('keydown', handleEnterSave);
+        dom.qtyInput.addEventListener('keydown', handleEnterSave);
 
-            oscillator.connect(gainNode);
-            gainNode.connect(audioCtx.destination);
-            
-            oscillator.start();
-            oscillator.stop(audioCtx.currentTime + 0.1);
-        }
+        dom.openScannerBtn.addEventListener('click', openScanner);
+        dom.closeScannerBtn.addEventListener('click', closeScanner);
+        dom.scannerBackdrop.addEventListener('click', (e) => {
+            if (e.target === dom.scannerBackdrop) closeScanner();
+        });
 
-        function about() {
-            window.open("https://chai2686.github.io/flatbar_projects.github.io/version_history.log", "_blank");
-        }
+        dom.saveBtn.addEventListener('click', save);
+
+        dom.reportBtn.addEventListener('click', () => {
+            window.open(REPORT_URL, '_blank', 'noopener,noreferrer');
+        });
+
+        dom.aboutBtn.addEventListener('click', () => {
+            window.open(VERSION_LOG_URL, '_blank', 'noopener,noreferrer');
+        });
+
+        dom.dialogOkBtn.addEventListener('click', closeAlert);
+        dom.dialogBackdrop.addEventListener('click', (e) => {
+            if (e.target === dom.dialogBackdrop) closeAlert();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            if (dom.dialogBackdrop.classList.contains('active')) {
+                closeAlert();
+            } else if (state.isScannerOpen) {
+                closeScanner();
+            }
+        });
+
+        window.addEventListener('pagehide', () => {
+            stopScannerResources();
+        });
+    })();
     </script>
 </body>
 </html>
