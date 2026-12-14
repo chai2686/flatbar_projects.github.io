@@ -1,0 +1,2745 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="เว็บแอพสำหรับบันทึกนับสต๊อก และรายงานสรุปสต๊อก ส่วนงานท่อเกรดบี">
+    <meta name="Version" content="3.1">
+    <title>จดน้ำหนักเหล็กแบน</title>
+
+    <style>
+        :root {
+            --primary: #007bff;
+            --primary-hover: #0056b3;
+            --danger: #dc3545;
+            --danger-hover: #b02a37;
+            --success: #28a745;
+            --success-hover: #218838;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-main: #22252a;
+            --text-muted: #6c757d;
+            --border-color: #d6dce2;
+            --disabled-bg: #e9ecef;
+            --radius: 10px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body {
+            height: 100%;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+        }
+
+        /* =====================================================================
+           MAIN APP SHELL (Mobile-First Layout matching wireframe)
+           ===================================================================== */
+        .app-shell {
+            width: 100%;
+            max-width: 680px;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+            gap: 10px;
+        }
+
+        /* Top Bar: [icon | HEADER] [ADD NEW] */
+        .top-bar {
+            display: flex;
+            align-items: stretch;
+            gap: 8px;
+        }
+
+        .header-box {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--card-bg);
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 8px 12px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        }
+
+        .header-icon {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            background: #eef5ff;
+            border: 1px solid #cce0ff;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.18s ease, transform 0.1s ease;
+        }
+        .header-icon:hover { background: #dcebff; }
+        .header-icon:active { transform: scale(0.95); }
+
+        .header-title-wrap {
+            min-width: 0;
+        }
+
+        .header-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-sub {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .btn-add-new {
+            flex-shrink: 0;
+            min-width: 92px;
+            padding: 8px 14px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 0.9rem;
+            font-weight: 700;
+            line-height: 1.2;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 123, 255, 0.25);
+            transition: background-color 0.18s ease, transform 0.1s ease;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-add-new:hover { background: var(--primary-hover); }
+        .btn-add-new:active { transform: scale(0.97); }
+
+        /* Main Table Area */
+        .table-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--card-bg);
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            min-height: 320px;
+        }
+
+        .table-wrapper {
+            flex: 1;
+            overflow: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .main-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.84rem;
+        }
+
+        .main-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: #eef2f6;
+            color: var(--text-main);
+            font-weight: 700;
+            text-align: left;
+            padding: 10px 8px;
+            border-bottom: 1.5px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        .main-table tbody td {
+            padding: 9px 8px;
+            border-bottom: 1px solid #edf0f3;
+            vertical-align: middle;
+        }
+
+        .main-table tbody tr:nth-child(even) {
+            background: #fafbfc;
+        }
+
+        .main-table tbody tr:hover {
+            background: #f0f6ff;
+        }
+
+        .main-table th.num,
+        .main-table td.num {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .main-table td.size-cell {
+            min-width: 140px;
+            word-break: break-word;
+            font-weight: 500;
+        }
+
+        .main-table td.truck-cell {
+            white-space: nowrap;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .unit-tag {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-left: 2px;
+            font-weight: 500;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 16px;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+        }
+
+        .empty-state-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        /* Bottom Footer */
+        .app-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            padding: 2px 4px;
+        }
+
+        .footer-link {
+            background: none;
+            border: none;
+            padding: 0;
+            font-size: inherit;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+        .footer-link:hover { text-decoration: underline; }
+
+        /* =====================================================================
+           CALCULATOR FORM & SHARED CONTROLS (Inside Calculator Modal)
+           ===================================================================== */
+        .form-group {
+            margin-bottom: 6px;
+            width: 100%;
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+        .col {
+            flex: 1 1 calc(50% - 10px);
+            min-width: 125px;
+        }
+
+        .col-full { flex: 1 1 100%; }
+        .align-end { align-items: flex-end; }
+        .hidden { display: none !important; }
+
+        .label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-main);
+            display: inline-block;
+        }
+
+        .toggle-label {
+            cursor: pointer;
+            color: var(--primary);
+            text-decoration: underline dotted;
+            user-select: none;
+        }
+        .toggle-label:hover { color: var(--primary-hover); }
+
+        input[type="number"], input[type="text"], select {
+            width: 100%;
+            padding: 8px 10px;
+            font-size: 0.98rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--card-bg);
+            color: var(--text-main);
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+        }
+
+        input:disabled {
+            background-color: var(--disabled-bg);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            border-color: transparent;
+        }
+
+        input.is-warning {
+            background-color: #ff4d4d;
+            color: #ffffff;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        button {
+            padding: 10px 14px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.18s ease, transform 0.1s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        button:active { transform: scale(0.98); }
+
+        .btn-primary { background-color: var(--primary); color: #fff; }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+
+        .btn-secondary { background-color: var(--text-muted); color: #fff; }
+        .btn-secondary:hover { background-color: #5a6268; }
+
+        .btn-danger { background-color: var(--danger); color: #fff; }
+        .btn-danger:hover { background-color: var(--danger-hover); }
+
+        .btn-success { background-color: var(--success); color: #fff; }
+        .btn-success:hover { background-color: var(--success-hover); }
+
+        .btn-icon {
+            padding: 0 13px;
+            font-size: 1rem;
+        }
+
+        .action-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .action-group button { flex: 1; }
+
+        /* =====================================================================
+           MODALS (Layered z-index so sub-modals open above calculator modal)
+           ===================================================================== */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.52);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+        }
+        .modal.active { display: flex; }
+        .modal.sub-modal { z-index: 1100; }
+        .modal.dialog-modal { z-index: 1200; }
+
+        .modal-card {
+            background: var(--card-bg);
+            padding: 18px;
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 340px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        .modal-card.wide { max-width: 540px; }
+        .modal-card.calc-form-card { max-width: 560px; padding: 18px 16px; }
+        .modal-card.centered { text-align: center; }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid var(--bg-color);
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+
+        .modal-header h3 {
+            font-size: 1.2rem;
+            color: var(--text-main);
+        }
+
+        .modal-close-btn {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            border-radius: 50%;
+            background: var(--bg-color);
+            color: var(--text-muted);
+            font-size: 1.05rem;
+        }
+        .modal-close-btn:hover { background: var(--border-color); color: var(--text-main); }
+
+        .modal-title {
+            margin-bottom: 14px;
+            color: var(--text-main);
+            font-size: 1.15rem;
+        }
+
+        .modal-message {
+            margin-bottom: 18px;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            line-height: 1.5;
+            white-space: pre-line;
+        }
+
+        .modal-actions { display: flex; gap: 10px; }
+        .modal-actions button { flex: 1; padding: 11px; }
+
+        /* QR Camera Scanner inside Scanner Modal */
+        .qr-camera-zone {
+            margin-bottom: 14px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            background: #111;
+        }
+        .qr-video-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            background: #000;
+            overflow: hidden;
+        }
+        .qr-video-wrap video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .qr-reticle {
+            position: absolute;
+            inset: 18%;
+            border: 2px solid rgba(40, 167, 69, 0.9);
+            border-radius: 10px;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.32);
+            pointer-events: none;
+        }
+        .qr-camera-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 10px;
+            background: #f8fafc;
+            border-top: 1px solid var(--border-color);
+        }
+        .qr-camera-status {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            line-height: 1.3;
+            flex: 1;
+        }
+        .btn-stop-cam {
+            padding: 5px 10px;
+            font-size: 0.78rem;
+            background: var(--danger);
+            color: #fff;
+            border-radius: 6px;
+        }
+        .btn-stop-cam:hover { background: var(--danger-hover); }
+
+        /* Calculator Keypad */
+        .calc-display {
+            width: 100%;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 14px;
+            font-size: 1.45rem;
+            text-align: right;
+            margin-bottom: 14px;
+            min-height: 54px;
+            overflow-x: auto;
+            color: var(--text-main);
+        }
+
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .calc-btn {
+            padding: 14px 0;
+            font-size: 1.15rem;
+            background: var(--bg-color);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.05);
+        }
+        .calc-btn:hover { background: var(--border-color); }
+        .calc-btn.op-btn { background: var(--disabled-bg); font-weight: bold; }
+        .calc-btn.clear-btn { background: #ff4d4d; color: #fff; border-color: #ff4d4d; }
+        .calc-btn.clear-btn:hover { background: #cc0000; }
+
+        /* Multi-Size Table inside Modal */
+        .table-scroll {
+            max-height: 250px;
+            overflow-y: auto;
+            margin-bottom: 18px;
+        }
+
+        .multi-size-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.84rem;
+        }
+        .multi-size-table th, .multi-size-table td {
+            border: 1px solid var(--border-color);
+            padding: 8px;
+            text-align: left;
+        }
+        .multi-size-table th {
+            background-color: var(--bg-color);
+            position: sticky;
+            top: 0;
+        }
+        .multi-size-table td.center, .multi-size-table th.center {
+            text-align: center;
+        }
+
+        .multi-size-summary {
+            background-color: var(--bg-color);
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        .summary-row:last-child { margin-bottom: 0; }
+        .summary-divider {
+            border: 0;
+            border-top: 1px solid var(--border-color);
+            margin: 8px 0;
+        }
+        .summary-val { color: var(--primary); }
+        .summary-val.diff { color: #ff4d4d; }
+
+        /* Grouped Table Rows */
+        .main-table tr.group-header-row td {
+            background: #e6eef8;
+            color: #163a63;
+            font-weight: 700;
+            padding: 8px 10px;
+            border-top: 1.5px solid #c5d7ee;
+            border-bottom: 1px solid #c5d7ee;
+        }
+        .group-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .group-meta {
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: #4a6688;
+        }
+        .merge-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            margin-left: 6px;
+            padding: 2px 8px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--primary);
+            background: #e7f1ff;
+            border: 1px solid #b8d6ff;
+            border-radius: 999px;
+            vertical-align: middle;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+        }
+        .merge-badge:hover {
+            background: #cfe3ff;
+        }
+        .merge-badge.expanded {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        .merge-badge:active {
+            transform: scale(0.94);
+        }
+
+        .main-table tbody tr.merged-parent-expanded td {
+            background: #eef5ff;
+            border-bottom-color: #cfe0f5;
+        }
+        .main-table tbody tr.merge-sub-row td {
+            background: #f7faff;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            padding-top: 6px;
+            padding-bottom: 6px;
+            border-bottom: 1px dashed #dbe6f5;
+        }
+        .main-table tbody tr.merge-sub-row td.sub-label {
+            padding-left: 20px;
+            color: #3b5984;
+            font-weight: 600;
+        }
+
+        /* Left Side Menu Drawer */
+        .drawer-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            z-index: 1050;
+        }
+        .drawer-backdrop.active { display: block; }
+
+        .side-drawer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 270px;
+            max-width: 82vw;
+            background: var(--card-bg);
+            box-shadow: 4px 0 24px rgba(0, 0, 0, 0.2);
+            z-index: 1060;
+            display: flex;
+            flex-direction: column;
+            transform: translateX(-100%);
+            transition: transform 0.22s ease;
+        }
+        .side-drawer.active { transform: translateX(0); }
+
+        .drawer-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            background: #f8fafc;
+        }
+        .drawer-brand {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--text-main);
+        }
+        .drawer-nav {
+            flex: 1;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .drawer-item {
+            width: 100%;
+            justify-content: flex-start;
+            gap: 10px;
+            padding: 12px 14px;
+            background: var(--bg-color);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .drawer-item:hover { background: #e8eef5; }
+        .drawer-item.danger {
+            color: var(--danger);
+            background: #fff5f5;
+            border-color: #f5c2c7;
+        }
+        .drawer-item.danger:hover { background: #ffe3e6; }
+        .drawer-footer {
+            padding: 12px 16px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Online Report Modal Table */
+        .modal-card.report-card {
+            max-width: 640px;
+            padding: 16px;
+        }
+        .report-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .report-output {
+            max-height: 70vh;
+            overflow: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .report-table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 0.86rem;
+        }
+        .report-table th, .report-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        .report-table th {
+            background-color: #28a745;
+            color: #fff;
+            font-weight: 700;
+            position: sticky;
+            top: 0;
+        }
+        .report-table tr:nth-child(even) { background-color: #f9f9f9; }
+        .report-table tr.report-group-row td {
+            background-color: #e0e0e0;
+            font-weight: 700;
+        }
+        .report-status {
+            text-align: center;
+            padding: 32px 12px;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =====================================================================
+         MAIN VIEW: Header + Add New + Table Area + Footer
+         ===================================================================== -->
+    <div class="app-shell">
+        <header class="top-bar">
+            <div class="header-box">
+                <button type="button" class="header-icon" id="openMenuBtn" aria-label="เปิดเมนูด้านข้าง" title="เมนู">📥</button>
+                <div class="header-title-wrap">
+                    <div class="header-title">จดน้ำหนักเหล็กแบน</div>
+                    <div class="header-sub" id="recordCountLabel">0 รายการ</div>
+                </div>
+            </div>
+            <button type="button" class="btn-add-new" id="openAddNewBtn">
+                <span>+ เพิ่ม</span>
+            </button>
+        </header>
+
+        <main class="table-area">
+            <div class="table-wrapper">
+                <table class="main-table">
+                    <thead>
+                        <tr>
+                            <th>ไซส์</th>
+                            <th class="num">จำนวน</th>
+                            <th class="num">น้ำหนัก</th>
+                            <th class="num">หนาเฉลี่ย</th>
+                        </tr>
+                    </thead>
+                    <tbody id="mainTableBody"></tbody>
+                </table>
+            </div>
+        </main>
+
+        <footer class="app-footer">
+            <span>Powered by Flatbar Division™️</span>
+            <button type="button" class="footer-link" id="aboutBtn">Version 3.1</button>
+        </footer>
+    </div>
+
+    <!-- =====================================================================
+         LEFT SIDE MENU DRAWER
+         ===================================================================== -->
+    <div id="sideMenuBackdrop" class="drawer-backdrop"></div>
+    <aside id="sideMenuDrawer" class="side-drawer" aria-label="เมนูหลัก">
+        <div class="drawer-header">
+            <span class="drawer-brand">📥 เมนูเหล็กแบน</span>
+            <button type="button" class="modal-close-btn" id="closeMenuBtn" aria-label="ปิดเมนู">✕</button>
+        </div>
+        <nav class="drawer-nav">
+            <button type="button" class="drawer-item" id="menuOnlineReportBtn">
+                <span>📋</span>
+                <span>รายการออนไลน์</span>
+            </button>
+            <button type="button" class="drawer-item" id="menuAverageToolBtn">
+                <span>⚖️</span>
+                <span>เฉลี่ยชั่งรวม</span>
+            </button>
+            <button type="button" class="drawer-item danger" id="menuClearHistoryBtn">
+                <span>🗑️</span>
+                <span>ล้างประวัติ</span>
+            </button>
+        </nav>
+        <div class="drawer-footer">
+            Powered by Flatbar Division™️ • Version 3.1
+        </div>
+    </aside>
+
+    <!-- =====================================================================
+         ONLINE REPORT MODAL (from flatbar_report_v2.00.html)
+         ===================================================================== -->
+    <div id="onlineReportModal" class="modal" data-close-backdrop="true">
+        <div class="modal-card report-card">
+            <div class="modal-header">
+                <h3>📋 รายการจดน้ำหนัก (ออนไลน์)</h3>
+                <div class="report-toolbar">
+                    <button type="button" class="btn-primary" id="refreshReportBtn" style="padding: 6px 12px; font-size: 0.82rem;">🔄</button>
+                    <button type="button" class="modal-close-btn" data-close-modal="onlineReportModal" aria-label="ปิด">✕</button>
+                </div>
+            </div>
+            <div id="onlineReportOutput" class="report-output">
+                <div class="report-status">กำลังโหลด...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         ADD NEW CALCULATOR MODAL (from flatbar_calculator_v2.84.html)
+         ===================================================================== -->
+    <div id="calculatorModal" class="modal" data-close-backdrop="true">
+        <div class="modal-card calc-form-card" id="appForm">
+            <div class="modal-header">
+                <h3>📥 บันทึกน้ำหนักใหม่</h3>
+                <button type="button" class="modal-close-btn" data-close-modal="calculatorModal" aria-label="ปิด">✕</button>
+            </div>
+
+            <div class="form-group">
+                <label class="label" for="sizename">ชื่อไซส์</label>
+                <div class="input-group">
+                    <input type="text" id="sizename" disabled>
+                    <button id="openScannerBtn" type="button" class="btn-primary btn-icon" aria-label="สแกนบาร์โค้ด">📟</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="label" for="type">ประเภทสินค้า</label>
+                <select id="type" aria-label="ประเภทสินค้า"></select>
+            </div>
+
+            <!-- Thickness + optional inline width field -->
+            <div class="row form-group" id="thicknessRow">
+                <div class="col">
+                    <label class="label" for="thickness">ความหนา</label>
+                    <input type="number" id="thickness" step="any" placeholder="ความหนา">
+                </div>
+                <div id="inlineFieldSlot" class="col hidden"></div>
+            </div>
+
+            <!-- Dynamic Product-Specific Fields -->
+            <div id="dynamicFields" class="row form-group hidden"></div>
+
+            <!-- Length (supports mm / ft toggle when product enables it) -->
+            <div class="form-group" id="lengthGroup">
+                <label class="label" id="lengthLabel" for="length">ความยาว</label>
+                <input type="number" id="length" step="any" placeholder="ความยาวเหล็กแบน" value="6000">
+                <input type="number" id="lengthft" step="any" placeholder="ความยาว (ฟุต)" value="20" class="hidden">
+            </div>
+
+            <div class="form-group">
+                <label class="label" for="quantity">จำนวน</label>
+                <div class="input-group">
+                    <input type="number" id="quantity" step="any" placeholder="จำนวนสินค้า">
+                    <button type="button" class="btn-primary btn-icon" id="openCalcBtn" aria-label="เปิดเครื่องคิดเลข">📠</button>
+                </div>
+            </div>
+
+            <div class="row form-group">
+                <div class="col">
+                    <label class="label" for="weight1">น้ำหนักหัวหนึ่ง</label>
+                    <input type="number" id="weight1" step="any" placeholder="ตาชั่งหัวหนึ่ง">
+                </div>
+                <div class="col">
+                    <label class="label" for="weight2">น้ำหนักหัวสอง</label>
+                    <input type="number" id="weight2" step="any" placeholder="ตาชั่งหัวสอง">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="label" for="totalweight">น้ำหนักหลังชั่งรวม</label>
+                <div class="input-group">
+                    <input type="number" id="totalweight" disabled placeholder="คำนวณอัตโนมัติ">
+                    <button type="button" class="btn-primary btn-icon" id="openMultiSizeBtn" style="font-size: 0.9rem;">ชั่งหลายไซส์</button>
+                </div>
+            </div>
+
+            <div class="row form-group" id="avgThickRow">
+                <div class="col">
+                    <label class="label" for="avgthick">ความหนาเฉลี่ย</label>
+                    <input type="number" id="avgthick" disabled placeholder="คำนวณอัตโนมัติ">
+                </div>
+                <div id="avgThickMin1Zone" class="col">
+                    <label class="label" id="avgThickMin1Label" for="avgthick-1">เฉลี่ยหน้ากว้าง -1</label>
+                    <input type="number" id="avgthick-1" disabled placeholder="คำนวณอัตโนมัติ">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="label" for="truckno">ทะเบียนรถ</label>
+                <input type="text" id="truckno" placeholder="ทะเบียนรถขนส่ง">
+            </div>
+
+            <div class="action-group">
+                <button type="button" class="btn-primary" id="saveBtn">บันทึกน้ำหนัก</button>
+                <button type="button" class="btn-danger" id="clearBtn">ล้างข้อมูล</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scanner Sub-Modal -->
+    <div id="scannerModal" class="modal sub-modal" data-close-backdrop="true">
+        <div class="modal-card">
+            <h3 class="modal-title">สแกนบาร์โค้ด</h3>
+            <div class="input-group" style="margin-bottom: 14px;">
+                <input type="text" id="barcodeInput" placeholder="สแกนหรือพิมพ์บาร์โค้ดที่นี่...">
+                <button type="button" class="btn-primary btn-icon" id="openCameraQrBtn" aria-label="เปิดกล้องสแกน QR Code" title="สแกน QR Code ด้วยกล้อง">📷</button>
+            </div>
+            <div id="qrCameraZone" class="qr-camera-zone hidden">
+                <div class="qr-video-wrap">
+                    <video id="qrVideo" playsinline autoplay muted></video>
+                    <div class="qr-reticle"></div>
+                </div>
+                <div class="qr-camera-bar">
+                    <span id="qrCameraStatus" class="qr-camera-status">กำลังเปิดกล้อง...</span>
+                    <button type="button" class="btn-stop-cam" id="stopCameraQrBtn">ปิดกล้อง</button>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" data-close-modal="scannerModal">ยกเลิก</button>
+                <button type="button" class="btn-primary" id="confirmBarcodeBtn">ตกลง</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Multi-Size Sub-Modal -->
+    <div id="multiSizeModal" class="modal sub-modal" data-close-backdrop="multiSize">
+        <div class="modal-card wide">
+            <h3 class="modal-title">คำนวณน้ำหนักหลายไซส์</h3>
+
+            <div class="multi-size-summary">
+                <div class="summary-row">
+                    <span>น้ำหนักชั่งรวม:</span>
+                    <span id="msFormTotal" class="summary-val">0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>น้ำหนักที่หักออก:</span>
+                    <span id="msCheckedTotal" class="summary-val">0.00</span>
+                </div>
+                <hr class="summary-divider">
+                <div class="summary-row">
+                    <span>น้ำหนักสุทธิ:</span>
+                    <span id="msNetWeight" class="summary-val diff">0.00</span>
+                </div>
+            </div>
+
+            <div class="table-scroll">
+                <table class="multi-size-table">
+                    <thead>
+                        <tr>
+                            <th class="center" style="width: 34px;"></th>
+                            <th>ชื่อไซส์</th>
+                            <th style="width: 55px;">จำนวน</th>
+                            <th>น้ำหนัก</th>
+                            <th>เฉลี่ย</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-danger" id="clearHistoryBtn">ล้างประวัติ</button>
+                <button type="button" class="btn-primary" id="applyMultiSizeBtn">ตกลง</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calculator Sub-Modal -->
+    <div id="calcModal" class="modal sub-modal" data-close-backdrop="true">
+        <div class="modal-card">
+            <div class="calc-display" id="calcDisplay">0</div>
+            <div class="calc-grid" id="calcGrid">
+                <button type="button" class="calc-btn" data-val="7">7</button>
+                <button type="button" class="calc-btn" data-val="8">8</button>
+                <button type="button" class="calc-btn" data-val="9">9</button>
+                <button type="button" class="calc-btn op-btn" data-val="/">÷</button>
+
+                <button type="button" class="calc-btn" data-val="4">4</button>
+                <button type="button" class="calc-btn" data-val="5">5</button>
+                <button type="button" class="calc-btn" data-val="6">6</button>
+                <button type="button" class="calc-btn op-btn" data-val="*">×</button>
+
+                <button type="button" class="calc-btn" data-val="1">1</button>
+                <button type="button" class="calc-btn" data-val="2">2</button>
+                <button type="button" class="calc-btn" data-val="3">3</button>
+                <button type="button" class="calc-btn op-btn" data-val="-">-</button>
+
+                <button type="button" class="calc-btn clear-btn" data-action="clear">C</button>
+                <button type="button" class="calc-btn" data-val="0">0</button>
+                <button type="button" class="calc-btn" data-val=".">.</button>
+                <button type="button" class="calc-btn op-btn" data-val="+">+</button>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" data-close-modal="calcModal">ยกเลิก</button>
+                <button type="button" class="btn-primary" id="applyCalcBtn">ตกลง</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reusable Dialog Modal -->
+    <div id="dialogModal" class="modal dialog-modal" data-close-backdrop="dialog">
+        <div class="modal-card centered">
+            <h3 class="modal-title" id="dialogTitle"></h3>
+            <p class="modal-message" id="dialogMessage"></p>
+            <div class="modal-actions" id="dialogActions"></div>
+        </div>
+    </div>
+
+    <script>
+    (() => {
+        'use strict';
+
+        // =========================================================================
+        // 1. CONSTANTS & HELPERS
+        // =========================================================================
+        const APP_VERSION = '3.1';
+        const STEEL_DENSITY_FACTOR = 0.00000785; // kg / mm^3
+        const DEFAULT_LENGTH_MM = 6000;
+        const DEFAULT_LENGTH_FT = 20;
+        const HISTORY_STORAGE_KEY = 'flatbarHistory';
+        const GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfSubnUJUW0vnyV5Ohp5iqouvDbbXjOjyyRDR0TpmG1yM3Alw/formResponse';
+
+        const STL_FRACTION_MM = Object.freeze({
+            '¼': 6.35,
+            '½': 12.7,
+            '⅝': 15.875,
+            '¾': 19.05,
+        });
+
+        const STL_FRACTION_MAP = Object.freeze({
+            '1/4': '¼', '¼': '¼',
+            '1/2': '½', '½': '½',
+            '5/8': '⅝', '⅝': '⅝',
+            '3/4': '¾', '¾': '¾',
+        });
+
+        const STL_FRACTION_OPTIONS = [
+            { value: '', label: 'เศษนิ้ว STL' },
+            { value: '¼', label: '¼' },
+            { value: '½', label: '½' },
+            { value: '⅝', label: '⅝' },
+            { value: '¾', label: '¾' },
+        ];
+
+        const formatThickness = (val) => (val !== '' && !Number.isNaN(Number(val)) ? Number(val).toFixed(2) : '');
+
+        const toMmLength = (raw, unitToken) => {
+            const num = parseFloat(raw);
+            return unitToken && unitToken.toLowerCase() === 'm'
+                ? Number((num * 1000).toFixed(2))
+                : num;
+        };
+
+        const stlInToMm = (wholeNum, wholeRaw, fracRaw) => {
+            const fracMm = STL_FRACTION_MM[fracRaw] || 0;
+            const hasInput = wholeRaw !== '' || fracRaw !== '';
+            const whole = Number.isNaN(wholeNum) ? 0 : wholeNum;
+            return hasInput ? (whole * 25.4) + fracMm : NaN;
+        };
+
+        function parseStlWidth(rawWidth) {
+            const cleaned = rawWidth.trim();
+
+            if (/["”″]$/.test(cleaned)) {
+                const inStr = cleaned.replace(/["”″]$/, '').trim();
+
+                const mixedAscii = inStr.match(/^(\d+)\s*[- ]\s*(\d+\/\d+)$/);
+                if (mixedAscii && STL_FRACTION_MAP[mixedAscii[2]]) {
+                    return { unit: 'in', whole: parseInt(mixedAscii[1], 10), fraction: STL_FRACTION_MAP[mixedAscii[2]] };
+                }
+
+                const mixedUni = inStr.match(/^(\d+)\s*([¼½⅝¾])$/);
+                if (mixedUni) {
+                    return { unit: 'in', whole: parseInt(mixedUni[1], 10), fraction: mixedUni[2] };
+                }
+
+                const pureFrac = inStr.match(/^(\d+\/\d+|[¼½⅝¾])$/);
+                if (pureFrac && STL_FRACTION_MAP[pureFrac[1]]) {
+                    return { unit: 'in', whole: 0, fraction: STL_FRACTION_MAP[pureFrac[1]] };
+                }
+
+                const wholeOnly = inStr.match(/^([\d.]+)$/);
+                if (wholeOnly) {
+                    return { unit: 'in', whole: parseFloat(wholeOnly[1]), fraction: '' };
+                }
+
+                return null;
+            }
+
+            const mmMatch = cleaned.match(/^([\d.]+)\s*(?:mm)?$/i);
+            return mmMatch ? { unit: 'mm', value: parseFloat(mmMatch[1]) } : null;
+        }
+
+        function createFlatProduct(id, icon) {
+            const escapedId = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            return {
+                id,
+                icon,
+                inlineWithThickness: true,
+                showAvgMinusOne: true,
+                fields: () => [
+                    { key: 'width', label: 'หน้ากว้าง', placeholder: 'หน้ากว้าง', type: 'number' },
+                ],
+                formatSizeName: ({ thickness, width, length }) => {
+                    if (!thickness || !width || !length) return '';
+                    return `${id} ${formatThickness(thickness)}mm X ${width}mm X ${length}mm`;
+                },
+                calcEffectiveWidth: ({ width }) => parseFloat(width),
+                barcode: {
+                    pattern: new RegExp(`^(${escapedId})(?:\\s*SS400|\\s*SPHC)?\\s*([\\d.]+)(?:\\s*mm)?\\s*[xX]\\s*([\\d.]+)(?:\\s*mm)?\\s*[xX]\\s*([\\d.]+)`, 'i'),
+                    parse: (m) => ({
+                        values: {
+                            thickness: parseFloat(m[2]),
+                            width: parseFloat(m[3]),
+                            length: parseFloat(m[4]),
+                        },
+                    }),
+                },
+            };
+        }
+
+        // =========================================================================
+        // 2. PRODUCT REGISTRY (Single Source of Truth)
+        // =========================================================================
+        const PRODUCT_TYPES = [
+            createFlatProduct('เหล็กแบน', '🟰'),
+
+            {
+                id: 'เหล็กฉากพับ',
+                icon: '🔰',
+                showAvgMinusOne: false,
+                fields: () => [
+                    { key: 'width1', label: 'ปีกฉากพับ 1', placeholder: 'ปีกฉากพับ 1', type: 'number' },
+                    { key: 'width2', label: 'ปีกฉากพับ 2', placeholder: 'ปีกฉากพับ 2', type: 'number' },
+                ],
+                formatSizeName: ({ thickness, width1, width2, length }) => {
+                    if (!thickness || !width1 || !width2 || !length) return '';
+                    return `เหล็กฉากพับ ${width1}mm X ${width2}mm X ${formatThickness(thickness)}mm X ${length}mm`;
+                },
+                calcEffectiveWidth: ({ thickness, width1, width2 }) => (width1 + width2) - (thickness * 2),
+                barcode: {
+                    pattern: /^(เหล็กฉากพับ)(?:\s*SS400|\s*SPHC)?\s*([\d.]+)(?:\s*mm)?\s*[xX]\s*([\d.]+)(?:\s*mm)?\s*[xX]\s*([\d.]+)(?:\s*mm)?\s*[xX]\s*([\d.]+)/i,
+                    parse: (m) => ({
+                        values: {
+                            width1: parseFloat(m[2]),
+                            width2: parseFloat(m[3]),
+                            thickness: parseFloat(m[4]),
+                            length: parseFloat(m[5]),
+                        },
+                    }),
+                },
+            },
+
+            {
+                id: 'เหล็กตัวซีพับ',
+                icon: '🧲',
+                showAvgMinusOne: false,
+                fields: () => [
+                    { key: 'uc_width1', label: 'หน้ากว้างรางพับ', placeholder: 'หน้ากว้างรางพับ', type: 'number' },
+                    { key: 'uc_width2', label: 'ปีกรางพับ', placeholder: 'ปีกรางพับ', type: 'number' },
+                ],
+                formatSizeName: ({ thickness, uc_width1, uc_width2, length }) => {
+                    if (!thickness || !uc_width1 || !uc_width2 || !length) return '';
+                    return `เหล็กตัวซีพับ ${uc_width1}mm X ${uc_width2}mm X ${uc_width2}mm X ${formatThickness(thickness)}mm X ${length}mm`;
+                },
+                calcEffectiveWidth: ({ thickness, uc_width1, uc_width2 }) => (uc_width1 + (uc_width2 * 2)) - (thickness * 4),
+                barcode: {
+                    pattern: /^(เหล็กตัวซีพับ)(?:\s*SS400|\s*SPHC)?\s*([\d.]+)(?:\s*mm)?\s*[xX]\s*([\d.]+)(?:\s*mm)?\s*[xX]\s*([\d.]+)(?:\s*mm)?\s*[xX]\s*([\d.]+)(?:\s*mm)?\s*[xX]\s*([\d.]+)/i,
+                    parse: (m) => ({
+                        values: {
+                            uc_width1: parseFloat(m[2]),
+                            uc_width2: parseFloat(m[3]),
+                            thickness: parseFloat(m[5]),
+                            length: parseFloat(m[6]),
+                        },
+                    }),
+                },
+            },
+
+            {
+                id: 'ตัวซีมีขอบ',
+                icon: '🗜️',
+                showAvgMinusOne: false,
+                fields: () => [
+                    { key: 'ch_width1', label: 'หน้ากว้างตัวซี', placeholder: 'หน้ากว้างตัวซี', type: 'number', fullWidth: true },
+                    { key: 'ch_width2', label: 'ปีกตัวซี', placeholder: 'ปีกตัวซี', type: 'number' },
+                    { key: 'ch_width3', label: 'ขอบตัวซี', placeholder: 'ขอบตัวซี', type: 'number' },
+                ],
+                formatSizeName: ({ thickness, ch_width1, ch_width2, ch_width3, length }) => {
+                    if (!thickness || !ch_width1 || !ch_width2 || !ch_width3 || !length) return '';
+                    return `ตัวซีมีขอบ ${ch_width1} X ${ch_width2} X ${ch_width3} X ${formatThickness(thickness)}mm X ${length}mm`;
+                },
+                calcEffectiveWidth: ({ thickness, ch_width1, ch_width2, ch_width3 }) =>
+                    (ch_width1 + (ch_width2 * 2) + (ch_width3 * 2)) - (thickness * 8),
+                barcode: {
+                    pattern: /^(ตัวซีมีขอบ)(?:\s*SS400|\s*SPHC)?\s*([\d.]+)(?:\s*mm)?\s*[xX]\s*([\d.]+)(?:\s*mm)?\s*[xX]\s*([\d.]+)(?:\s*mm)?\s*[xX]\s*([\d.]+)(?:\s*mm)?\s*[xX]\s*([\d.]+)\s*(mm|m)?/i,
+                    parse: (m) => ({
+                        values: {
+                            ch_width1: parseFloat(m[2]),
+                            ch_width2: parseFloat(m[3]),
+                            ch_width3: parseFloat(m[4]),
+                            thickness: parseFloat(m[5]),
+                            length: toMmLength(m[6], m[7]),
+                        },
+                    }),
+                },
+            },
+
+            {
+                id: 'ตัดSTL',
+                icon: '🔪',
+                showAvgMinusOne: false,
+                lengthUnitToggle: true,
+                fields: (unitState) => {
+                    if (unitState.widthUnit === 'in') {
+                        return [
+                            {
+                                key: 'stl_widthin',
+                                label: 'หน้ากว้าง STL (In)',
+                                placeholder: 'หน้ากว้าง STL (นิ้ว)',
+                                type: 'number',
+                                toggleWidthUnitTo: 'mm',
+                            },
+                            {
+                                key: 'stl_widthin2',
+                                label: '',
+                                ariaLabel: 'เศษนิ้ว STL',
+                                type: 'select',
+                                options: STL_FRACTION_OPTIONS,
+                            },
+                        ];
+                    }
+                    return [
+                        {
+                            key: 'stl_widthmm',
+                            label: 'หน้ากว้าง STL (mm)',
+                            placeholder: 'หน้ากว้าง STL (มิล)',
+                            type: 'number',
+                            fullWidth: true,
+                            toggleWidthUnitTo: 'in',
+                        },
+                    ];
+                },
+                formatSizeName: (raw, unitState) => {
+                    const t = formatThickness(raw.thickness);
+                    if (!t) return '';
+
+                    const widthPart = unitState.widthUnit === 'in'
+                        ? [raw.stl_widthin, raw.stl_widthin2].filter(Boolean).join(' ')
+                        : raw.stl_widthmm;
+                    if (!widthPart) return '';
+
+                    const widthFormatted = unitState.widthUnit === 'in' ? `${widthPart}"` : `${widthPart}mm`;
+                    const lengthVal = unitState.lengthUnit === 'ft' ? raw.lengthft : raw.length;
+                    if (!lengthVal) return '';
+
+                    const lengthFormatted = unitState.lengthUnit === 'ft' ? `${lengthVal}'` : `${lengthVal}mm`;
+                    return `ตัดSTL ${t}mm X ${widthFormatted} X ${lengthFormatted}`;
+                },
+                calcEffectiveWidth: (num, raw, unitState) => {
+                    if (unitState.widthUnit === 'in') {
+                        return stlInToMm(num.stl_widthin, raw.stl_widthin, raw.stl_widthin2);
+                    }
+                    return num.stl_widthmm;
+                },
+                calcEffectiveLength: (num, unitState) =>
+                    (unitState.lengthUnit === 'ft' ? num.lengthft * 304.8 : num.length),
+                barcode: {
+                    pattern: /^(ตัดSTL)(?:\s*SS400|\s*SPHC)?\s*([\d.]+)(?:\s*mm)?\s*[xX]\s*(.+?)\s*[xX]\s*([\d.]+)\s*(mm|m|ft|['’′])?/i,
+                    parse: (m) => {
+                        const parsedWidth = parseStlWidth(m[3]);
+                        if (!parsedWidth) return { error: 'ไม่สามารถอ่านข้อมูลหน้ากว้าง STL จากบาร์โค้ดได้' };
+
+                        const rawLength = parseFloat(m[4]);
+                        const token = (m[5] || '').toLowerCase();
+                        const isFt = token === "'" || token === '’' || token === '′' || token === 'ft';
+
+                        const values = { thickness: parseFloat(m[2]) };
+                        if (parsedWidth.unit === 'in') {
+                            values.stl_widthin = parsedWidth.whole || '';
+                            values.stl_widthin2 = parsedWidth.fraction;
+                        } else {
+                            values.stl_widthmm = parsedWidth.value;
+                        }
+
+                        if (isFt) {
+                            values.lengthft = rawLength;
+                        } else {
+                            values.length = toMmLength(rawLength, token);
+                        }
+
+                        return {
+                            values,
+                            unitState: {
+                                widthUnit: parsedWidth.unit,
+                                lengthUnit: isFt ? 'ft' : 'mm',
+                            },
+                        };
+                    },
+                },
+            },
+
+            {
+                id: 'ฉากพับSTL',
+                icon: '🔰',
+                showAvgMinusOne: false,
+                lengthUnitToggle: true,
+                fields: (unitState) => {
+                    if (unitState.widthUnit === 'in') {
+                        return [
+                            {
+                                key: 'stl_width1in1',
+                                label: 'ปีกฉากพับ STL 1 (In)',
+                                placeholder: 'ปีกฉากพับ 1 (นิ้ว)',
+                                type: 'number',
+                                toggleWidthUnitTo: 'mm',
+                            },
+                            {
+                                key: 'stl_width1in2',
+                                label: '',
+                                ariaLabel: 'เศษนิ้ว STL 1',
+                                type: 'select',
+                                options: STL_FRACTION_OPTIONS,
+                            },
+                            {
+                                key: 'stl_width2in1',
+                                label: 'ปีกฉากพับ STL 2 (In)',
+                                placeholder: 'ปีกฉากพับ 2 (นิ้ว)',
+                                type: 'number',
+                                toggleWidthUnitTo: 'mm',
+                            },
+                            {
+                                key: 'stl_width2in2',
+                                label: '',
+                                ariaLabel: 'เศษนิ้ว STL 2',
+                                type: 'select',
+                                options: STL_FRACTION_OPTIONS,
+                            },
+                        ];
+                    }
+                    return [
+                        {
+                            key: 'stl_width1mm',
+                            label: 'ปีกฉากพับ STL 1 (mm)',
+                            placeholder: 'ปีกฉากพับ 1 (มิล)',
+                            type: 'number',
+                            toggleWidthUnitTo: 'in',
+                        },
+                        {
+                            key: 'stl_width2mm',
+                            label: 'ปีกฉากพับ STL 2 (mm)',
+                            placeholder: 'ปีกฉากพับ 2 (มิล)',
+                            type: 'number',
+                            toggleWidthUnitTo: 'in',
+                        },
+                    ];
+                },
+                formatSizeName: (raw, unitState) => {
+                    const t = formatThickness(raw.thickness);
+                    if (!t) return '';
+
+                    const w1Part = unitState.widthUnit === 'in'
+                        ? [raw.stl_width1in1, raw.stl_width1in2].filter(Boolean).join(' ')
+                        : raw.stl_width1mm;
+                    const w2Part = unitState.widthUnit === 'in'
+                        ? [raw.stl_width2in1, raw.stl_width2in2].filter(Boolean).join(' ')
+                        : raw.stl_width2mm;
+                    if (!w1Part || !w2Part) return '';
+
+                    const w1Formatted = unitState.widthUnit === 'in' ? `${w1Part}"` : `${w1Part}mm`;
+                    const w2Formatted = unitState.widthUnit === 'in' ? `${w2Part}"` : `${w2Part}mm`;
+
+                    const lengthVal = unitState.lengthUnit === 'ft' ? raw.lengthft : raw.length;
+                    if (!lengthVal) return '';
+
+                    const lengthFormatted = unitState.lengthUnit === 'ft' ? `${lengthVal}'` : `${lengthVal}mm`;
+                    return `ฉากพับSTL ${t}mm X ${w1Formatted} X ${w2Formatted} X ${lengthFormatted}`;
+                },
+                calcEffectiveWidth: (num, raw, unitState) => {
+                    const w1 = unitState.widthUnit === 'in'
+                        ? stlInToMm(num.stl_width1in1, raw.stl_width1in1, raw.stl_width1in2)
+                        : num.stl_width1mm;
+                    const w2 = unitState.widthUnit === 'in'
+                        ? stlInToMm(num.stl_width2in1, raw.stl_width2in1, raw.stl_width2in2)
+                        : num.stl_width2mm;
+                    return (w1 + w2) - (num.thickness * 2);
+                },
+                calcEffectiveLength: (num, unitState) =>
+                    (unitState.lengthUnit === 'ft' ? num.lengthft * 304.8 : num.length),
+                barcode: {
+                    pattern: /^(ฉากพับ\s*STL)(?:\s*SS400|\s*SPHC)?\s*([\d.]+)(?:\s*mm)?\s*[xX]\s*(.+?)\s*[xX]\s*(.+?)\s*[xX]\s*([\d.]+)\s*(mm|m|ft|['’′])?/i,
+                    parse: (m) => {
+                        const parsedW1 = parseStlWidth(m[3]);
+                        const parsedW2 = parseStlWidth(m[4]);
+                        if (!parsedW1 || !parsedW2 || parsedW1.unit !== parsedW2.unit) {
+                            return { error: 'ไม่สามารถอ่านข้อมูลปีกฉากพับ STL จากบาร์โค้ดได้' };
+                        }
+
+                        const rawLength = parseFloat(m[5]);
+                        const token = (m[6] || '').toLowerCase();
+                        const isFt = token === "'" || token === '’' || token === '′' || token === 'ft';
+
+                        const values = { thickness: parseFloat(m[2]) };
+                        if (parsedW1.unit === 'in') {
+                            values.stl_width1in1 = parsedW1.whole || '';
+                            values.stl_width1in2 = parsedW1.fraction;
+                            values.stl_width2in1 = parsedW2.whole || '';
+                            values.stl_width2in2 = parsedW2.fraction;
+                        } else {
+                            values.stl_width1mm = parsedW1.value;
+                            values.stl_width2mm = parsedW2.value;
+                        }
+
+                        if (isFt) {
+                            values.lengthft = rawLength;
+                        } else {
+                            values.length = toMmLength(rawLength, token);
+                        }
+
+                        return {
+                            values,
+                            unitState: {
+                                widthUnit: parsedW1.unit,
+                                lengthUnit: isFt ? 'ft' : 'mm',
+                            },
+                        };
+                    },
+                },
+            },
+
+            {
+                id: 'รางพับSTL',
+                icon: '🧲',
+                showAvgMinusOne: false,
+                lengthUnitToggle: true,
+                fields: (unitState) => {
+                    if (unitState.widthUnit === 'in') {
+                        return [
+                            {
+                                key: 'stl_uc_width1in1',
+                                label: 'หน้ากว้างรางพับ STL (In)',
+                                placeholder: 'หน้ากว้างรางพับ STL (นิ้ว)',
+                                type: 'number',
+                                toggleWidthUnitTo: 'mm',
+                            },
+                            {
+                                key: 'stl_uc_width1in2',
+                                label: '',
+                                ariaLabel: 'เศษนิ้วหน้ากว้าง STL',
+                                type: 'select',
+                                options: STL_FRACTION_OPTIONS,
+                            },
+                            {
+                                key: 'stl_uc_width2in1',
+                                label: 'ปีกรางพับ STL (In)',
+                                placeholder: 'ปีกรางพับ STL (นิ้ว)',
+                                type: 'number',
+                                toggleWidthUnitTo: 'mm',
+                            },
+                            {
+                                key: 'stl_uc_width2in2',
+                                label: '',
+                                ariaLabel: 'เศษนิ้วปีกรางพับ STL',
+                                type: 'select',
+                                options: STL_FRACTION_OPTIONS,
+                            },
+                        ];
+                    }
+                    return [
+                        {
+                            key: 'stl_uc_width1mm',
+                            label: 'หน้ากว้างรางพับ STL (mm)',
+                            placeholder: 'หน้ากว้างรางพับ (มิล)',
+                            type: 'number',
+                            toggleWidthUnitTo: 'in',
+                        },
+                        {
+                            key: 'stl_uc_width2mm',
+                            label: 'ปีกรางพับ STL (mm)',
+                            placeholder: 'ปีกรางพับ (มิล)',
+                            type: 'number',
+                            toggleWidthUnitTo: 'in',
+                        },
+                    ];
+                },
+                formatSizeName: (raw, unitState) => {
+                    const t = formatThickness(raw.thickness);
+                    if (!t) return '';
+
+                    const w1Part = unitState.widthUnit === 'in'
+                        ? [raw.stl_uc_width1in1, raw.stl_uc_width1in2].filter(Boolean).join(' ')
+                        : raw.stl_uc_width1mm;
+                    const w2Part = unitState.widthUnit === 'in'
+                        ? [raw.stl_uc_width2in1, raw.stl_uc_width2in2].filter(Boolean).join(' ')
+                        : raw.stl_uc_width2mm;
+                    if (!w1Part || !w2Part) return '';
+
+                    const w1Formatted = unitState.widthUnit === 'in' ? `${w1Part}"` : `${w1Part}mm`;
+                    const w2Formatted = unitState.widthUnit === 'in' ? `${w2Part}"` : `${w2Part}mm`;
+
+                    const lengthVal = unitState.lengthUnit === 'ft' ? raw.lengthft : raw.length;
+                    if (!lengthVal) return '';
+
+                    const lengthFormatted = unitState.lengthUnit === 'ft' ? `${lengthVal}'` : `${lengthVal}mm`;
+                    return `รางพับSTL ${t}mm X ${w2Formatted} X ${w1Formatted} X ${w2Formatted} X ${lengthFormatted}`;
+                },
+                calcEffectiveWidth: (num, raw, unitState) => {
+                    const w1 = unitState.widthUnit === 'in'
+                        ? stlInToMm(num.stl_uc_width1in1, raw.stl_uc_width1in1, raw.stl_uc_width1in2)
+                        : num.stl_uc_width1mm;
+                    const w2 = unitState.widthUnit === 'in'
+                        ? stlInToMm(num.stl_uc_width2in1, raw.stl_uc_width2in1, raw.stl_uc_width2in2)
+                        : num.stl_uc_width2mm;
+                    return (w1 + (w2 * 2)) - (num.thickness * 4);
+                },
+                calcEffectiveLength: (num, unitState) =>
+                    (unitState.lengthUnit === 'ft' ? num.lengthft * 304.8 : num.length),
+                barcode: {
+                    pattern: /^(รางพับ(?:\s*STL)?)(?:\s*SS400|\s*SPHC)?\s*([\d.]+)(?:\s*mm)?\s*[xX]\s*(.+?)\s*[xX]\s*(.+?)\s*[xX]\s*(.+?)\s*[xX]\s*([\d.]+)\s*(mm|m|ft|['’′])?/i,
+                    parse: (m) => {
+                        const parsedW2 = parseStlWidth(m[3]);
+                        const parsedW1 = parseStlWidth(m[4]);
+                        if (!parsedW1 || !parsedW2 || parsedW1.unit !== parsedW2.unit) {
+                            return { error: 'ไม่สามารถอ่านข้อมูลรางพับ STL จากบาร์โค้ดได้' };
+                        }
+
+                        const rawLength = parseFloat(m[6]);
+                        const token = (m[7] || '').toLowerCase();
+                        const isFt = token === "'" || token === '’' || token === '′' || token === 'ft';
+
+                        const values = { thickness: parseFloat(m[2]) };
+                        if (parsedW1.unit === 'in') {
+                            values.stl_uc_width1in1 = parsedW1.whole || '';
+                            values.stl_uc_width1in2 = parsedW1.fraction;
+                            values.stl_uc_width2in1 = parsedW2.whole || '';
+                            values.stl_uc_width2in2 = parsedW2.fraction;
+                        } else {
+                            values.stl_uc_width1mm = parsedW1.value;
+                            values.stl_uc_width2mm = parsedW2.value;
+                        }
+
+                        if (isFt) {
+                            values.lengthft = rawLength;
+                        } else {
+                            values.length = toMmLength(rawLength, token);
+                        }
+
+                        return {
+                            values,
+                            unitState: {
+                                widthUnit: parsedW1.unit,
+                                lengthUnit: isFt ? 'ft' : 'mm',
+                            },
+                        };
+                    },
+                },
+            },
+
+            createFlatProduct('เหล็กแผ่นดำ', '▪️'),
+            createFlatProduct('เหล็กแผ่น', '▪️'),
+
+            {
+                id: 'เหล็กอื่นๆ',
+                icon: '🆕',
+                showAvgMinusOne: false,
+                hideDimensions: true,
+                skipCalculation: true,
+                fields: () => [
+                    { key: 'productName', label: 'ชื่อผลิตภัณฑ์', placeholder: 'ชื่อผลิตภัณฑ์', type: 'text', fullWidth: true },
+                ],
+                formatSizeName: ({ productName }) => (productName ? productName.trim() : ''),
+                calcEffectiveWidth: () => NaN,
+                barcode: {
+                    pattern: /^(.+)$/,
+                    parse: (m) => ({
+                        values: {
+                            productName: m[1].trim(),
+                        },
+                    }),
+                },
+            },
+        ];
+
+        const PRODUCT_MAP = new Map(PRODUCT_TYPES.map((p) => [p.id, p]));
+
+        // =========================================================================
+        // 3. DOM CACHE & APP STATE
+        // =========================================================================
+        const dom = {
+            // Main view & drawer & online report
+            mainTableBody: document.getElementById('mainTableBody'),
+            recordCountLabel: document.getElementById('recordCountLabel'),
+            sideMenuBackdrop: document.getElementById('sideMenuBackdrop'),
+            sideMenuDrawer: document.getElementById('sideMenuDrawer'),
+            onlineReportOutput: document.getElementById('onlineReportOutput'),
+            // Calculator modal form
+            calculatorModal: document.getElementById('calculatorModal'),
+            form: document.getElementById('appForm'),
+            type: document.getElementById('type'),
+            sizename: document.getElementById('sizename'),
+            thicknessRow: document.getElementById('thicknessRow'),
+            thickness: document.getElementById('thickness'),
+            inlineFieldSlot: document.getElementById('inlineFieldSlot'),
+            dynamicFields: document.getElementById('dynamicFields'),
+            lengthGroup: document.getElementById('lengthGroup'),
+            lengthLabel: document.getElementById('lengthLabel'),
+            length: document.getElementById('length'),
+            lengthft: document.getElementById('lengthft'),
+            quantity: document.getElementById('quantity'),
+            weight1: document.getElementById('weight1'),
+            weight2: document.getElementById('weight2'),
+            totalweight: document.getElementById('totalweight'),
+            avgThickRow: document.getElementById('avgThickRow'),
+            avgthick: document.getElementById('avgthick'),
+            avgThickMin1Zone: document.getElementById('avgThickMin1Zone'),
+            avgThickMin1Label: document.getElementById('avgThickMin1Label'),
+            avgThickMin1: document.getElementById('avgthick-1'),
+            truckno: document.getElementById('truckno'),
+            // Sub-modals
+            scannerModal: document.getElementById('scannerModal'),
+            barcodeInput: document.getElementById('barcodeInput'),
+            openCameraQrBtn: document.getElementById('openCameraQrBtn'),
+            qrCameraZone: document.getElementById('qrCameraZone'),
+            qrVideo: document.getElementById('qrVideo'),
+            qrCameraStatus: document.getElementById('qrCameraStatus'),
+            multiSizeModal: document.getElementById('multiSizeModal'),
+            historyTableBody: document.getElementById('historyTableBody'),
+            msFormTotal: document.getElementById('msFormTotal'),
+            msCheckedTotal: document.getElementById('msCheckedTotal'),
+            msNetWeight: document.getElementById('msNetWeight'),
+            calcModal: document.getElementById('calcModal'),
+            calcDisplay: document.getElementById('calcDisplay'),
+            calcGrid: document.getElementById('calcGrid'),
+            dialogModal: document.getElementById('dialogModal'),
+            dialogTitle: document.getElementById('dialogTitle'),
+            dialogMessage: document.getElementById('dialogMessage'),
+            dialogActions: document.getElementById('dialogActions'),
+        };
+
+        const state = {
+            productId: PRODUCT_TYPES[0].id,
+            unitState: { widthUnit: 'mm', lengthUnit: 'mm' },
+            dynamicInputs: new Map(),
+            lastCalc: { effWidth: '', effLength: '' },
+            calcExpr: '',
+            history: loadHistory(),
+            expandedMerges: new Set(),
+            recalcFrame: 0,
+            qrStream: null,
+            qrScanTimer: 0,
+        };
+
+        // =========================================================================
+        // 4. STORAGE & UTILITIES
+        // =========================================================================
+        function loadHistory() {
+            try {
+                const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function persistHistory() {
+            try {
+                localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(state.history));
+            } catch {
+                // Ignore storage quota / sandbox restrictions; in-memory history still works
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function evaluateExpression(expr) {
+            const cleaned = expr.replace(/\s+/g, '');
+            if (!cleaned || !/^[0-9+\-*/.()]+$/.test(cleaned)) return NaN;
+
+            let pos = 0;
+            const peek = () => cleaned[pos];
+            const consume = () => cleaned[pos++];
+
+            function parseExpr() {
+                let left = parseTerm();
+                while (peek() === '+' || peek() === '-') {
+                    const op = consume();
+                    const right = parseTerm();
+                    left = op === '+' ? left + right : left - right;
+                }
+                return left;
+            }
+
+            function parseTerm() {
+                let left = parseFactor();
+                while (peek() === '*' || peek() === '/') {
+                    const op = consume();
+                    const right = parseFactor();
+                    if (op === '/' && right === 0) return NaN;
+                    left = op === '*' ? left * right : left / right;
+                }
+                return left;
+            }
+
+            function parseFactor() {
+                if (peek() === '+') { consume(); return parseFactor(); }
+                if (peek() === '-') { consume(); return -parseFactor(); }
+                if (peek() === '(') {
+                    consume();
+                    const val = parseExpr();
+                    if (consume() !== ')') return NaN;
+                    return val;
+                }
+                const start = pos;
+                let hasDot = false;
+                while (pos < cleaned.length && (/[0-9]/.test(cleaned[pos]) || (!hasDot && cleaned[pos] === '.'))) {
+                    if (cleaned[pos] === '.') hasDot = true;
+                    pos++;
+                }
+                if (start === pos) return NaN;
+                return parseFloat(cleaned.slice(start, pos));
+            }
+
+            const result = parseExpr();
+            return pos === cleaned.length && Number.isFinite(result) ? result : NaN;
+        }
+
+        // =========================================================================
+        // 5. MAIN TABLE RENDERING (Grouped by ทะเบียน + Merged same sizename)
+        // =========================================================================
+        function buildGroupedLocalRecords(records) {
+            // Iterate newest-first so most recently updated truck & size appear first
+            const groups = new Map(); // truckno -> { truckno, totalWeight, items: Map<sizename, agg> }
+
+            for (let i = records.length - 1; i >= 0; i--) {
+                const rec = records[i];
+                const truckKey = (rec.truckno || 'ไม่ระบุ').trim() || 'ไม่ระบุ';
+                const sizeKey = (rec.sizename || '-').trim() || '-';
+
+                if (!groups.has(truckKey)) {
+                    groups.set(truckKey, { truckno: truckKey, totalWeight: 0, items: new Map() });
+                }
+                const group = groups.get(truckKey);
+
+                const qty = parseFloat(rec.quantity) || 0;
+                const weight = parseFloat(rec.totalweight) || 0;
+                const effW = parseFloat(rec.effWidth);
+                const effL = parseFloat(rec.effLength);
+                const avgT = parseFloat(rec.avgthick);
+
+                group.totalWeight += weight;
+
+                if (!group.items.has(sizeKey)) {
+                    group.items.set(sizeKey, {
+                        sizename: sizeKey,
+                        quantity: 0,
+                        totalweight: 0,
+                        count: 0,
+                        effWidth: Number.isFinite(effW) && effW > 0 ? effW : NaN,
+                        effLength: Number.isFinite(effL) && effL > 0 ? effL : NaN,
+                        weightedAvgSum: 0,
+                        weightedAvgQty: 0,
+                        entries: [],
+                    });
+                }
+
+                const agg = group.items.get(sizeKey);
+                agg.quantity += qty;
+                agg.totalweight += weight;
+                agg.count += 1;
+                agg.entries.push({
+                    quantity: rec.quantity,
+                    totalweight: rec.totalweight,
+                    avgthick: rec.avgthick || '',
+                });
+
+                if (Number.isNaN(agg.effWidth) && Number.isFinite(effW) && effW > 0) agg.effWidth = effW;
+                if (Number.isNaN(agg.effLength) && Number.isFinite(effL) && effL > 0) agg.effLength = effL;
+                if (Number.isFinite(avgT) && qty > 0) {
+                    agg.weightedAvgSum += avgT * qty;
+                    agg.weightedAvgQty += qty;
+                }
+            }
+
+            // Compute final formatted merged values
+            const result = [];
+            groups.forEach((group) => {
+                const mergedItems = [];
+                group.items.forEach((agg) => {
+                    let avgthick = '';
+                    if (agg.totalweight > 0 && agg.quantity > 0 && agg.effWidth > 0 && agg.effLength > 0) {
+                        avgthick = (agg.totalweight / (STEEL_DENSITY_FACTOR * agg.effWidth * agg.effLength * agg.quantity)).toFixed(2);
+                    } else if (agg.weightedAvgQty > 0) {
+                        avgthick = (agg.weightedAvgSum / agg.weightedAvgQty).toFixed(2);
+                    }
+                    mergedItems.push({
+                        sizename: agg.sizename,
+                        quantity: Number(agg.quantity.toFixed(4)),
+                        totalweight: Number(agg.totalweight.toFixed(2)),
+                        avgthick,
+                        count: agg.count,
+                        entries: agg.entries,
+                    });
+                });
+                result.push({
+                    truckno: group.truckno,
+                    totalWeight: Number(group.totalWeight.toFixed(2)),
+                    items: mergedItems,
+                });
+            });
+
+            return result;
+        }
+
+        function renderMainTable() {
+            dom.mainTableBody.innerHTML = '';
+
+            if (state.history.length === 0) {
+                dom.recordCountLabel.textContent = '0 รายการ';
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td colspan="4">
+                        <div class="empty-state">
+                            <span class="empty-state-icon">📋</span>
+                            ยังไม่มีรายการบันทึก กดปุ่ม <strong>+ เพิ่ม</strong> เพื่อเพิ่มข้อมูล
+                        </div>
+                    </td>
+                `;
+                dom.mainTableBody.appendChild(tr);
+                return;
+            }
+
+            const grouped = buildGroupedLocalRecords(state.history);
+            const mergedRowCount = grouped.reduce((sum, g) => sum + g.items.length, 0);
+            dom.recordCountLabel.textContent = `${mergedRowCount} ไซส์ `;
+
+            const frag = document.createDocumentFragment();
+            grouped.forEach((group) => {
+                const headerTr = document.createElement('tr');
+                headerTr.className = 'group-header-row';
+                headerTr.innerHTML = `
+                    <td colspan="4">
+                        <div class="group-header-flex">
+                            <span>🚛 ทะเบียน ${escapeHtml(group.truckno)}</span>
+                            <span class="group-meta">${group.items.length} ไซส์ • ${group.totalWeight} Kg</span>
+                        </div>
+                    </td>
+                `;
+                frag.appendChild(headerTr);
+
+                group.items.forEach((item) => {
+                    const mergeKey = JSON.stringify([group.truckno, item.sizename]);
+                    const isExpanded = item.count > 1 && state.expandedMerges.has(mergeKey);
+
+                    const tr = document.createElement('tr');
+                    if (isExpanded) tr.className = 'merged-parent-expanded';
+                    const avgDisplay = item.avgthick
+                        ? `${escapeHtml(item.avgthick)}<span class="unit-tag">mm</span>`
+                        : '-';
+                    const badge = item.count > 1
+                        ? `<button type="button" class="merge-badge${isExpanded ? ' expanded' : ''}" data-merge-key="${escapeHtml(mergeKey)}" aria-expanded="${isExpanded}" title="แสดงรายการที่รวมไว้">×${item.count} ${isExpanded ? '▴' : '▾'}</button>`
+                        : '';
+                    tr.innerHTML = `
+                        <td class="size-cell">${escapeHtml(item.sizename)}${badge}</td>
+                        <td class="num">${escapeHtml(item.quantity)}<span class="unit-tag">Pcs</span></td>
+                        <td class="num">${escapeHtml(item.totalweight)}<span class="unit-tag">Kg</span></td>
+                        <td class="num">${avgDisplay}</td>
+                    `;
+                    frag.appendChild(tr);
+
+                    if (isExpanded) {
+                        item.entries.forEach((entry, idx) => {
+                            const subTr = document.createElement('tr');
+                            subTr.className = 'merge-sub-row';
+                            const subAvg = entry.avgthick
+                                ? `${escapeHtml(entry.avgthick)}<span class="unit-tag">mm</span>`
+                                : '-';
+                            subTr.innerHTML = `
+                                <td class="sub-label">↳ รายการที่ ${idx + 1}</td>
+                                <td class="num">${escapeHtml(entry.quantity)}<span class="unit-tag">Pcs</span></td>
+                                <td class="num">${escapeHtml(entry.totalweight)}<span class="unit-tag">Kg</span></td>
+                                <td class="num">${subAvg}</td>
+                            `;
+                            frag.appendChild(subTr);
+                        });
+                    }
+                });
+            });
+
+            dom.mainTableBody.appendChild(frag);
+        }
+
+        // =========================================================================
+        // 5B. LEFT SIDE MENU & ONLINE REPORT MODAL (from flatbar_report_v2.00.html)
+        // =========================================================================
+        function openSideMenu() {
+            dom.sideMenuBackdrop.classList.add('active');
+            dom.sideMenuDrawer.classList.add('active');
+        }
+
+        function closeSideMenu() {
+            dom.sideMenuBackdrop.classList.remove('active');
+            dom.sideMenuDrawer.classList.remove('active');
+        }
+
+        function clearAllHistoryWithConfirm() {
+            showConfirm('ล้างประวัติการชั่ง', 'คุณต้องการล้างประวัติการชั่งทั้งหมดใช่หรือไม่?', () => {
+                state.history = [];
+                state.expandedMerges.clear();
+                persistHistory();
+                renderMainTable();
+                renderHistoryTable();
+                updateMultiSizeSummary();
+            });
+        }
+
+        async function loadOnlineReport() {
+            dom.onlineReportOutput.innerHTML = '<div class="report-status">กำลังโหลดข้อมูลออนไลน์...</div>';
+
+            const part0 = 'AIzaSyAFnyXSAki4Licz';
+            const part1 = 'KNhyEzbhHsvTC-abfAo';
+            const apiKey = part0 + part1;
+            const spreadsheetId = '1IkO_AxMnh_yYFDsEV_7MAaGUCrgXptbby6et7Rt-T5w';
+            const range = encodeURIComponent('รายงานจดน้ำหนัก!A:E');
+
+            try {
+                const response = await fetch(
+                    `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${range}?key=${apiKey}`
+                );
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+                renderOnlineReportTable(data.values);
+            } catch {
+                dom.onlineReportOutput.innerHTML =
+                    '<div class="report-status">ไม่สามารถเชื่อมต่อข้อมูลออนไลน์ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง</div>';
+            }
+        }
+
+        function renderOnlineReportTable(rows) {
+            if (!Array.isArray(rows) || rows.length <= 1) {
+                dom.onlineReportOutput.innerHTML = '<div class="report-status">ไม่พบข้อมูลรายการ</div>';
+                return;
+            }
+
+            const headers = rows[0];
+            const dataRows = rows.slice(1).sort((a, b) =>
+                String(a[0] || '').localeCompare(String(b[0] || ''))
+            );
+
+            let tableHtml = '<table class="report-table"><thead><tr>';
+            for (let j = 1; j < headers.length; j++) {
+                tableHtml += `<th>${escapeHtml(headers[j])}</th>`;
+            }
+            tableHtml += '</tr></thead><tbody>';
+
+            let currentGroup = null;
+            for (let i = 0; i < dataRows.length; i++) {
+                const row = dataRows[i];
+                const groupVal = row[0] || 'ไม่ระบุ';
+                if (groupVal !== currentGroup) {
+                    tableHtml += `<tr class="report-group-row"><td colspan="${Math.max(1, headers.length - 1)}">🚛 ทะเบียน ${escapeHtml(groupVal)}</td></tr>`;
+                    currentGroup = groupVal;
+                }
+                tableHtml += '<tr>';
+                for (let j = 1; j < headers.length; j++) {
+                    tableHtml += `<td>${escapeHtml(row[j] ?? '')}</td>`;
+                }
+                tableHtml += '</tr>';
+            }
+
+            tableHtml += '</tbody></table>';
+            dom.onlineReportOutput.innerHTML = tableHtml;
+        }
+
+        // =========================================================================
+        // 6. REUSABLE IN-PAGE DIALOG & MODALS
+        // =========================================================================
+        function showDialog({ title, message, titleColor = '', buttons = [] }) {
+            dom.dialogTitle.textContent = title;
+            dom.dialogTitle.style.color = titleColor;
+            dom.dialogMessage.textContent = message;
+            dom.dialogActions.innerHTML = '';
+
+            const frag = document.createDocumentFragment();
+            buttons.forEach(({ label, className, onClick }) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = className;
+                btn.textContent = label;
+                btn.addEventListener('click', () => {
+                    closeModal('dialogModal');
+                    if (onClick) onClick();
+                });
+                frag.appendChild(btn);
+            });
+            dom.dialogActions.appendChild(frag);
+            openModal('dialogModal');
+        }
+
+        const showNotice = (title, message, titleColor = '') =>
+            showDialog({
+                title,
+                message,
+                titleColor,
+                buttons: [{ label: 'ตกลง', className: 'btn-primary' }],
+            });
+
+        const showConfirm = (title, message, onConfirm) =>
+            showDialog({
+                title,
+                message,
+                buttons: [
+                    { label: 'ยกเลิก', className: 'btn-secondary' },
+                    { label: 'ยืนยัน', className: 'btn-danger', onClick: onConfirm },
+                ],
+            });
+
+        function openModal(id) {
+            document.getElementById(id)?.classList.add('active');
+        }
+
+        function closeModal(id) {
+            if (id === 'scannerModal') stopQrCamera();
+            document.getElementById(id)?.classList.remove('active');
+        }
+
+        // =========================================================================
+        // 7. DYNAMIC PRODUCT UI RENDERING
+        // =========================================================================
+        function populateProductSelect() {
+            const frag = document.createDocumentFragment();
+
+            const placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.disabled = true;
+            placeholder.textContent = '🗜️ เลือกประเภทสินค้า';
+            frag.appendChild(placeholder);
+
+            const trailingIds = ['เหล็กแผ่น', 'เหล็กแผ่นดำ', 'เหล็กอื่นๆ'];
+            const orderedForSelect = [
+                ...PRODUCT_TYPES.filter((p) => !trailingIds.includes(p.id)),
+                ...trailingIds.map((id) => PRODUCT_MAP.get(id)),
+            ].filter(Boolean);
+
+            orderedForSelect.forEach((product) => {
+                const opt = document.createElement('option');
+                opt.value = product.id;
+                opt.textContent = `${product.icon} ${product.id}`;
+                if (product.id === state.productId) opt.selected = true;
+                frag.appendChild(opt);
+            });
+
+            dom.type.appendChild(frag);
+        }
+
+        function createFieldElement(field) {
+            const wrapper = document.createElement('div');
+            wrapper.className = field.fullWidth ? 'col col-full' : 'col';
+
+            if (field.label) {
+                const label = document.createElement('label');
+                label.className = field.toggleWidthUnitTo ? 'label toggle-label' : 'label';
+                label.htmlFor = `field_${field.key}`;
+                label.textContent = field.label;
+                if (field.toggleWidthUnitTo) {
+                    label.dataset.toggleWidthUnit = field.toggleWidthUnitTo;
+                }
+                wrapper.appendChild(label);
+            }
+
+            let control;
+            if (field.type === 'select') {
+                control = document.createElement('select');
+                if (field.ariaLabel) control.setAttribute('aria-label', field.ariaLabel);
+                field.options.forEach(({ value, label }) => {
+                    const opt = document.createElement('option');
+                    opt.value = value;
+                    opt.textContent = label;
+                    control.appendChild(opt);
+                });
+            } else {
+                control = document.createElement('input');
+                control.type = field.type || 'number';
+                if (control.type === 'number') control.step = 'any';
+                if (field.placeholder) control.placeholder = field.placeholder;
+            }
+
+            control.id = `field_${field.key}`;
+            control.dataset.fieldKey = field.key;
+            wrapper.appendChild(control);
+
+            return { wrapper, control };
+        }
+
+        function renderProductFields(preservedValues = {}) {
+            const product = PRODUCT_MAP.get(state.productId) || PRODUCT_TYPES[0];
+            const fieldDefs = product.fields(state.unitState);
+
+            state.dynamicInputs.clear();
+            dom.inlineFieldSlot.innerHTML = '';
+            dom.dynamicFields.innerHTML = '';
+
+            if (product.inlineWithThickness && fieldDefs.length === 1) {
+                const { wrapper, control } = createFieldElement(fieldDefs[0]);
+                while (wrapper.firstChild) dom.inlineFieldSlot.appendChild(wrapper.firstChild);
+                if (preservedValues[fieldDefs[0].key] !== undefined) {
+                    control.value = preservedValues[fieldDefs[0].key];
+                }
+                state.dynamicInputs.set(fieldDefs[0].key, control);
+                dom.inlineFieldSlot.classList.remove('hidden');
+                dom.dynamicFields.classList.add('hidden');
+            } else {
+                dom.inlineFieldSlot.classList.add('hidden');
+                dom.dynamicFields.classList.toggle('align-end', fieldDefs.some((f) => !f.label));
+
+                const frag = document.createDocumentFragment();
+                fieldDefs.forEach((def) => {
+                    const { wrapper, control } = createFieldElement(def);
+                    if (preservedValues[def.key] !== undefined) {
+                        control.value = preservedValues[def.key];
+                    }
+                    state.dynamicInputs.set(def.key, control);
+                    frag.appendChild(wrapper);
+                });
+
+                dom.dynamicFields.appendChild(frag);
+                dom.dynamicFields.classList.toggle('hidden', fieldDefs.length === 0);
+            }
+
+            dom.thicknessRow.classList.toggle('hidden', Boolean(product.hideDimensions));
+            dom.lengthGroup.classList.toggle('hidden', Boolean(product.hideDimensions));
+            dom.avgThickRow.classList.toggle('hidden', Boolean(product.skipCalculation));
+            dom.avgThickMin1Zone.classList.toggle('hidden', !product.showAvgMinusOne);
+
+            updateLengthUnitUI(product);
+        }
+
+        function updateLengthUnitUI(product) {
+            const allowToggle = Boolean(product.lengthUnitToggle);
+            const isFt = allowToggle && state.unitState.lengthUnit === 'ft';
+
+            dom.lengthLabel.classList.toggle('toggle-label', allowToggle);
+            dom.lengthLabel.textContent = isFt ? 'ความยาว (Ft)' : 'ความยาว';
+            dom.lengthLabel.htmlFor = isFt ? 'lengthft' : 'length';
+
+            dom.length.classList.toggle('hidden', isFt);
+            dom.lengthft.classList.toggle('hidden', !isFt);
+        }
+
+        // =========================================================================
+        // 8. UNIFIED CALCULATION PIPELINE (Single-Pass, rAF-Batched)
+        // =========================================================================
+        function scheduleRecalculate() {
+            if (state.recalcFrame) return;
+            state.recalcFrame = requestAnimationFrame(() => {
+                state.recalcFrame = 0;
+                recalculateAll();
+            });
+        }
+
+        function collectValues() {
+            const raw = {
+                thickness: dom.thickness.value,
+                length: dom.length.value,
+                lengthft: dom.lengthft.value,
+                quantity: dom.quantity.value,
+            };
+            const num = {
+                thickness: parseFloat(raw.thickness),
+                length: parseFloat(raw.length),
+                lengthft: parseFloat(raw.lengthft),
+                quantity: parseFloat(raw.quantity),
+            };
+
+            state.dynamicInputs.forEach((el, key) => {
+                raw[key] = el.value;
+                num[key] = parseFloat(el.value);
+            });
+
+            return { raw, num };
+        }
+
+        function recalculateAll() {
+            const product = PRODUCT_MAP.get(state.productId) || PRODUCT_TYPES[0];
+
+            // 1. Total weight
+            const w1Str = dom.weight1.value;
+            const w2Str = dom.weight2.value;
+            if (w1Str === '' && w2Str === '') {
+                dom.totalweight.value = '';
+            } else {
+                const total = (parseFloat(w1Str) || 0) + (parseFloat(w2Str) || 0);
+                dom.totalweight.value = Number(total.toFixed(4));
+            }
+
+            // 2. Collect dimensions once
+            const { raw, num } = collectValues();
+
+            // 3. Size Name
+            dom.sizename.value = product.formatSizeName(raw, state.unitState);
+
+            // 4. Average Thickness & cached effWidth / effLength
+            if (product.skipCalculation) {
+                state.lastCalc = { effWidth: '', effLength: '' };
+                dom.avgthick.value = '';
+                dom.avgthick.classList.remove('is-warning');
+                dom.avgThickMin1.value = '';
+                return;
+            }
+
+            const tW = parseFloat(dom.totalweight.value);
+            const effWidth = product.calcEffectiveWidth(num, raw, state.unitState);
+            const effLength = product.calcEffectiveLength
+                ? product.calcEffectiveLength(num, state.unitState)
+                : num.length;
+
+            state.lastCalc = {
+                effWidth: Number.isFinite(effWidth) ? Number(effWidth.toFixed(2)) : '',
+                effLength: Number.isFinite(effLength) ? Number(effLength.toFixed(2)) : '',
+            };
+
+            if (product.showAvgMinusOne) {
+                dom.avgThickMin1Label.textContent = !Number.isNaN(effWidth)
+                    ? `เฉลี่ยหน้ากว้าง ${effWidth - 1}`
+                    : 'เฉลี่ยหน้ากว้าง -1';
+            }
+
+            const validCalc = tW > 0 && effWidth > 0 && effLength > 0 && num.quantity > 0;
+            if (validCalc) {
+                const avg = tW / (STEEL_DENSITY_FACTOR * effWidth * effLength * num.quantity);
+                dom.avgthick.value = avg.toFixed(2);
+                dom.avgthick.classList.toggle('is-warning', !Number.isNaN(num.thickness) && (num.thickness - avg >= 0.5));
+
+                if (product.showAvgMinusOne && (effWidth - 1) > 0) {
+                    const avgMin1 = tW / (STEEL_DENSITY_FACTOR * (effWidth - 1) * effLength * num.quantity);
+                    dom.avgThickMin1.value = avgMin1.toFixed(2);
+                } else {
+                    dom.avgThickMin1.value = '';
+                }
+            } else {
+                dom.avgthick.value = '';
+                dom.avgthick.classList.remove('is-warning');
+                dom.avgThickMin1.value = '';
+            }
+        }
+
+        // =========================================================================
+        // 9. BARCODE SCANNER
+        // =========================================================================
+        function stopQrCamera() {
+            if (state.qrScanTimer) {
+                clearInterval(state.qrScanTimer);
+                state.qrScanTimer = 0;
+            }
+            if (state.qrStream) {
+                state.qrStream.getTracks().forEach((track) => track.stop());
+                state.qrStream = null;
+            }
+            if (dom.qrVideo) {
+                dom.qrVideo.srcObject = null;
+            }
+            dom.qrCameraZone?.classList.add('hidden');
+        }
+
+        async function toggleQrCamera() {
+            if (state.qrStream || !dom.qrCameraZone.classList.contains('hidden')) {
+                stopQrCamera();
+                return;
+            }
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showNotice('ไม่สามารถเปิดกล้องได้', 'เบราว์เซอร์นี้ไม่รองรับการเปิดกล้อง หรือต้องใช้งานผ่าน HTTPS');
+                return;
+            }
+
+            dom.qrCameraZone.classList.remove('hidden');
+            dom.qrCameraStatus.textContent = 'กำลังเปิดกล้อง...';
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: 'environment' } },
+                    audio: false,
+                });
+                state.qrStream = stream;
+                dom.qrVideo.srcObject = stream;
+                await dom.qrVideo.play();
+
+                if (!('BarcodeDetector' in window)) {
+                    dom.qrCameraStatus.textContent = 'เบราว์เซอร์นี้ไม่รองรับการถอดรหัส QR อัตโนมัติ (แนะนำ Chrome บนมือถือ)';
+                    return;
+                }
+
+                let detector;
+                try {
+                    detector = new window.BarcodeDetector({
+                        formats: ['qr_code', 'code_128', 'code_39', 'ean_13', 'ean_8', 'data_matrix'],
+                    });
+                } catch {
+                    detector = new window.BarcodeDetector();
+                }
+
+                dom.qrCameraStatus.textContent = 'ส่องกล้องไปที่ QR Code / บาร์โค้ด...';
+
+                state.qrScanTimer = setInterval(async () => {
+                    if (!state.qrStream || dom.qrVideo.readyState < 2) return;
+                    try {
+                        const codes = await detector.detect(dom.qrVideo);
+                        if (codes && codes.length > 0 && codes[0].rawValue) {
+                            const scannedValue = codes[0].rawValue.trim();
+                            stopQrCamera();
+                            dom.barcodeInput.value = scannedValue;
+                            processBarcode();
+                        }
+                    } catch {
+                        // Ignore transient frame decode errors
+                    }
+                }, 180);
+            } catch {
+                stopQrCamera();
+                showNotice('ไม่สามารถเข้าถึงกล้องได้', 'กรุณาอนุญาตการใช้กล้องและตรวจสอบว่าเปิดใช้งานผ่าน HTTPS');
+            }
+        }
+
+        function openScanner() {
+            stopQrCamera();
+            dom.barcodeInput.value = '';
+            openModal('scannerModal');
+            setTimeout(() => dom.barcodeInput.focus(), 80);
+        }
+
+        function processBarcode() {
+            const barcode = dom.barcodeInput.value.trim();
+            closeModal('scannerModal');
+            if (!barcode) return;
+
+            const parts = barcode.split('*');
+            if (parts.length < 4) {
+                showNotice('บาร์โค้ดไม่ถูกต้อง', 'รูปแบบบาร์โค้ดไม่ถูกต้อง (ข้อมูลไม่ครบถ้วน)');
+                return;
+            }
+
+            const specString = parts[1].trim();
+            const qty = parseFloat(parts[3]);
+
+            for (const product of PRODUCT_TYPES) {
+                if (!product.barcode) continue;
+                const match = specString.match(product.barcode.pattern);
+                if (!match) continue;
+
+                const parsed = product.barcode.parse(match);
+                if (parsed?.error) {
+                    showNotice('อ่านบาร์โค้ดไม่สำเร็จ', parsed.error);
+                    return;
+                }
+
+                state.productId = product.id;
+                dom.type.value = product.id;
+                state.unitState = {
+                    widthUnit: parsed.unitState?.widthUnit || 'mm',
+                    lengthUnit: parsed.unitState?.lengthUnit || 'mm',
+                };
+
+                renderProductFields(parsed.values);
+
+                if (parsed.values.thickness !== undefined) dom.thickness.value = parsed.values.thickness;
+                if (parsed.values.length !== undefined) dom.length.value = parsed.values.length;
+                if (parsed.values.lengthft !== undefined) dom.lengthft.value = parsed.values.lengthft;
+                if (!Number.isNaN(qty)) dom.quantity.value = qty;
+
+                recalculateAll();
+                return;
+            }
+
+            showNotice('อ่านบาร์โค้ดไม่สำเร็จ', 'ไม่สามารถอ่านข้อมูลความหนา/หน้ากว้าง/ความยาว จากบาร์โค้ดได้');
+        }
+
+        // =========================================================================
+        // 10. QUANTITY CALCULATOR
+        // =========================================================================
+        function updateCalcDisplay() {
+            dom.calcDisplay.textContent = state.calcExpr || '0';
+        }
+
+        function openCalc() {
+            state.calcExpr = dom.quantity.value || '';
+            updateCalcDisplay();
+            openModal('calcModal');
+        }
+
+        function applyCalc() {
+            if (state.calcExpr) {
+                const res = evaluateExpression(state.calcExpr);
+                if (Number.isNaN(res)) {
+                    dom.calcDisplay.textContent = 'Error';
+                    state.calcExpr = '';
+                    return;
+                }
+                const formatted = Number(res.toFixed(6));
+                dom.quantity.value = formatted;
+                state.calcExpr = String(formatted);
+                recalculateAll();
+            }
+            closeModal('calcModal');
+        }
+
+        // =========================================================================
+        // 11. MULTI-SIZE HISTORY SUB-MODAL
+        // =========================================================================
+        function renderHistoryTable() {
+            dom.historyTableBody.innerHTML = '';
+
+            if (state.history.length === 0) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = '<td colspan="5" class="center" style="padding: 15px;">ไม่มีประวัติการชั่ง</td>';
+                dom.historyTableBody.appendChild(tr);
+                return;
+            }
+
+            const frag = document.createDocumentFragment();
+            for (let i = state.history.length - 1; i >= 0; i--) {
+                const rec = state.history[i];
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="center">
+                        <input type="checkbox" class="history-checkbox" data-weight="${escapeHtml(rec.totalweight)}">
+                    </td>
+                    <td>${escapeHtml(rec.sizename)}</td>
+                    <td>${escapeHtml(rec.quantity)}</td>
+                    <td>${escapeHtml(rec.totalweight)}</td>
+                    <td>${escapeHtml(rec.avgthick || '-')}</td>
+                `;
+                frag.appendChild(tr);
+            }
+            dom.historyTableBody.appendChild(frag);
+        }
+
+        function updateMultiSizeSummary() {
+            const formTotal = parseFloat(dom.totalweight.value) || 0;
+            let checkedTotal = 0;
+
+            dom.historyTableBody.querySelectorAll('.history-checkbox:checked').forEach((cb) => {
+                checkedTotal += parseFloat(cb.dataset.weight) || 0;
+            });
+
+            dom.msFormTotal.textContent = formTotal.toFixed(2);
+            dom.msCheckedTotal.textContent = checkedTotal.toFixed(2);
+            dom.msNetWeight.textContent = (formTotal - checkedTotal).toFixed(2);
+        }
+
+        function openMultiSizeModal() {
+            renderHistoryTable();
+            updateMultiSizeSummary();
+            openModal('multiSizeModal');
+        }
+
+        function applyAndCloseMultiSize() {
+            const checkedTotal = parseFloat(dom.msCheckedTotal.textContent) || 0;
+            if (checkedTotal > 0) {
+                const currentTotal = parseFloat(dom.totalweight.value) || 0;
+                const newTotal = Math.max(0, currentTotal - checkedTotal);
+                const fixed = newTotal.toFixed(2);
+
+                dom.weight1.value = newTotal > 0 ? fixed : '';
+                dom.weight2.value = '';
+                recalculateAll();
+            }
+            closeModal('multiSizeModal');
+        }
+
+        // =========================================================================
+        // 12. SAVE & CLEAR DATA
+        // =========================================================================
+        function clearData() {
+            state.productId = PRODUCT_TYPES[0].id;
+            state.unitState = { widthUnit: 'mm', lengthUnit: 'mm' };
+
+            dom.type.value = state.productId;
+            dom.thickness.value = '';
+            dom.length.value = String(DEFAULT_LENGTH_MM);
+            dom.lengthft.value = String(DEFAULT_LENGTH_FT);
+            dom.quantity.value = '';
+            dom.weight1.value = '';
+            dom.weight2.value = '';
+            dom.totalweight.value = '';
+            dom.avgthick.value = '';
+            dom.avgThickMin1.value = '';
+
+            renderProductFields();
+            recalculateAll();
+        }
+
+        function saveData() {
+            // Ensure calculations are up-to-date before reading
+            recalculateAll();
+
+            const truckno = dom.truckno.value.trim() || 'ไม่ระบุ';
+            const sizename = dom.sizename.value;
+            const quantity = dom.quantity.value;
+            const totalweight = dom.totalweight.value;
+            const avgthick = dom.avgthick.value;
+
+            const product = PRODUCT_MAP.get(state.productId);
+            const requireAvgThick = !product?.skipCalculation;
+
+            if (!sizename || !quantity || !totalweight || (requireAvgThick && !avgthick) || parseFloat(quantity) <= 0 || parseFloat(totalweight) <= 0) {
+                showNotice('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกข้อมูลและคำนวณน้ำหนักให้ครบถ้วนก่อนบันทึก');
+                return;
+            }
+
+            const record = {
+                truckno,
+                sizename,
+                thickness: product?.skipCalculation ? '' : dom.thickness.value,
+                effWidth: state.lastCalc.effWidth,
+                effLength: state.lastCalc.effLength,
+                quantity,
+                totalweight,
+                avgthick,
+            };
+
+            state.history.push(record);
+            persistHistory();
+            renderMainTable();
+
+            // Fire-and-forget Google Form submission
+            const params = new URLSearchParams({
+                'entry.906081497': sizename,
+                'entry.60271403': quantity,
+                'entry.1464877610': totalweight,
+                'entry.1922380272': avgthick,
+                'entry.35484225': truckno,
+            });
+            try {
+                const beacon = new Image();
+                beacon.src = `${GOOGLE_FORM_URL}?${params.toString()}`;
+            } catch {
+                // Ignore if blocked in offline/sandbox preview
+            }
+
+            clearData();
+            closeModal('calculatorModal');
+            showNotice('✅ บันทึกสำเร็จ', 'ข้อมูลถูกบันทึกและส่งไปยังระบบแล้ว', '#28a745');
+        }
+
+        // =========================================================================
+        // 13. DELEGATED EVENT BINDING
+        // =========================================================================
+        function bindEvents() {
+            // Main Table: toggle inline detail list when clicking .merge-badge
+            dom.mainTableBody.addEventListener('click', (e) => {
+                const badge = e.target.closest('.merge-badge');
+                if (!badge) return;
+                const key = badge.dataset.mergeKey;
+                if (!key) return;
+                if (state.expandedMerges.has(key)) {
+                    state.expandedMerges.delete(key);
+                } else {
+                    state.expandedMerges.add(key);
+                }
+                renderMainTable();
+            });
+
+            // Main View: open Add New modal & Left Side Menu
+            document.getElementById('openAddNewBtn').addEventListener('click', () => {
+                openModal('calculatorModal');
+            });
+            document.getElementById('openMenuBtn').addEventListener('click', openSideMenu);
+            document.getElementById('closeMenuBtn').addEventListener('click', closeSideMenu);
+            dom.sideMenuBackdrop.addEventListener('click', closeSideMenu);
+
+            document.getElementById('menuOnlineReportBtn').addEventListener('click', () => {
+                closeSideMenu();
+                openModal('onlineReportModal');
+                loadOnlineReport();
+            });
+            document.getElementById('menuAverageToolBtn').addEventListener('click', () => {
+                closeSideMenu();
+                window.location.href = 'https://chai2686.github.io/flatbar_projects.github.io/flatbar_average_tool.html';
+            });
+            document.getElementById('refreshReportBtn').addEventListener('click', loadOnlineReport);
+
+            document.getElementById('menuClearHistoryBtn').addEventListener('click', () => {
+                closeSideMenu();
+                clearAllHistoryWithConfirm();
+            });
+
+            // Product type switch
+            dom.type.addEventListener('change', () => {
+                state.productId = dom.type.value;
+                state.unitState = { widthUnit: 'mm', lengthUnit: 'mm' };
+                renderProductFields();
+                recalculateAll();
+            });
+
+            // Delegated input/change handler for calculator form
+            dom.form.addEventListener('input', (e) => {
+                if (e.target.matches('input') && e.target.id !== 'truckno') {
+                    scheduleRecalculate();
+                }
+            });
+
+            dom.form.addEventListener('change', (e) => {
+                if (e.target.matches('select') && e.target !== dom.type) {
+                    scheduleRecalculate();
+                }
+            });
+
+            // Delegated click for unit toggle labels inside form
+            dom.form.addEventListener('click', (e) => {
+                const widthToggle = e.target.closest('[data-toggle-width-unit]');
+                if (widthToggle) {
+                    state.unitState.widthUnit = widthToggle.dataset.toggleWidthUnit;
+                    renderProductFields();
+                    recalculateAll();
+                    return;
+                }
+
+                if (e.target === dom.lengthLabel) {
+                    const product = PRODUCT_MAP.get(state.productId);
+                    if (product?.lengthUnitToggle) {
+                        state.unitState.lengthUnit = state.unitState.lengthUnit === 'mm' ? 'ft' : 'mm';
+                        updateLengthUnitUI(product);
+                        recalculateAll();
+                    }
+                }
+            });
+
+            // Form action buttons
+            document.getElementById('openScannerBtn').addEventListener('click', openScanner);
+            document.getElementById('openCalcBtn').addEventListener('click', openCalc);
+            document.getElementById('openMultiSizeBtn').addEventListener('click', openMultiSizeModal);
+            document.getElementById('saveBtn').addEventListener('click', saveData);
+            document.getElementById('clearBtn').addEventListener('click', clearData);
+            document.getElementById('aboutBtn').addEventListener('click', () => {
+                showNotice('เกี่ยวกับแอพ', `Flatbar Calculator Version ${APP_VERSION}`);
+            });
+
+            // Scanner modal
+            dom.openCameraQrBtn.addEventListener('click', toggleQrCamera);
+            document.getElementById('stopCameraQrBtn').addEventListener('click', stopQrCamera);
+            document.getElementById('confirmBarcodeBtn').addEventListener('click', processBarcode);
+            dom.barcodeInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    processBarcode();
+                }
+            });
+
+            // Calculator keypad modal
+            dom.calcGrid.addEventListener('click', (e) => {
+                const btn = e.target.closest('.calc-btn');
+                if (!btn) return;
+                if (btn.dataset.action === 'clear') {
+                    state.calcExpr = '';
+                } else if (btn.dataset.val) {
+                    state.calcExpr += btn.dataset.val;
+                }
+                updateCalcDisplay();
+            });
+            document.getElementById('applyCalcBtn').addEventListener('click', applyCalc);
+
+            // Multi-Size modal
+            dom.historyTableBody.addEventListener('change', (e) => {
+                if (e.target.classList.contains('history-checkbox')) {
+                    updateMultiSizeSummary();
+                }
+            });
+            document.getElementById('applyMultiSizeBtn').addEventListener('click', applyAndCloseMultiSize);
+            document.getElementById('clearHistoryBtn').addEventListener('click', clearAllHistoryWithConfirm);
+
+            // Generic modal close buttons & backdrop clicks
+            document.addEventListener('click', (e) => {
+                const closeTarget = e.target.closest('[data-close-modal]');
+                if (closeTarget) {
+                    closeModal(closeTarget.dataset.closeModal);
+                    return;
+                }
+                if (e.target.classList.contains('modal')) {
+                    const mode = e.target.dataset.closeBackdrop;
+                    if (mode === 'multiSize') {
+                        applyAndCloseMultiSize();
+                    } else if (mode === 'true' || mode === 'dialog') {
+                        closeModal(e.target.id);
+                    }
+                }
+            });
+        }
+
+        // =========================================================================
+        // 14. INITIALIZE
+        // =========================================================================
+        populateProductSelect();
+        renderProductFields();
+        renderMainTable();
+        bindEvents();
+        recalculateAll();
+    })();
+    </script>
+</body>
+</html>
